@@ -1,3 +1,20 @@
+const themeButton = document.getElementById("theme");
+const root = document.documentElement;
+
+function updateThemeLabel() {
+  themeButton.textContent = root.dataset.theme === "light" ? "Dark mode" : "Light mode";
+}
+updateThemeLabel();
+themeButton.onclick = () => {
+  root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+  updateThemeLabel();
+  try {
+    localStorage.setItem("zx81-theme", root.dataset.theme);
+  } catch {
+    // Keep the selection for this page even without storage.
+  }
+};
+
 const data = [
   [
     "Low deck",
@@ -215,7 +232,7 @@ outColor=vec4(paint*(.56+.63*l+.23*rim)+vec3(.073*shine+.025*rim),1.);
       : [
           [
             "Closed case",
-            "The display sits on cushioned rails at 25Â°. Select DSI guard to inspect the protected rear loop.",
+            "The display sits on cushioned rails at 25°. Select DSI guard to inspect the protected rear loop.",
             [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
             0.55,
             0.56,

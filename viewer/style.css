@@ -2,13 +2,50 @@
   box-sizing: border-box;
 }
 :root {
+  color-scheme: dark;
+  --paper: #0b0b04;
+  --control: #080a0b;
+  --dot: #292d2f;
+  --stage: #121516;
+  --caption: #b6b3a8;
+  --body: #d2cfc3;
+  --muted: #b9b6aa;
+  --ink: #e2dfd5;
+  --red: #ff6148;
+  --line: #33393d;
+  --selected: #1d2021;
+  --outline: #928679;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --paper: #f8f8f4;
+  --control: #fff;
+  --dot: #cfd2cd;
+  --stage: #eceeea;
+  --caption: #535e60;
+  --body: #465254;
+  --muted: #586162;
   --ink: #202425;
   --red: #bb311e;
   --line: #c9cbc5;
+  --selected: #202425;
+  --outline: #202425;
+}
+header span {
+  margin-left: auto;
+  margin-right: 18px;
+}
+#theme {
+  padding: 7px 10px;
+  font-size: 13px;
+}
+footer a {
+  color: var(--red);
+  font-weight: 600;
 }
 body {
   margin: 0;
-  background: #f8f8f4;
+  background: var(--paper);
   color: var(--ink);
   font:
     15px/1.5 system-ui,
@@ -74,7 +111,7 @@ button,
   text-decoration: none;
   cursor: pointer;
   color: inherit;
-  background: white;
+  background: var(--control);
   border: 1px solid var(--line);
   padding: 10px 14px;
   border-radius: 5px;
@@ -97,8 +134,8 @@ button:hover {
 [aria-current="page"],
 button[aria-pressed="true"] {
   color: white;
-  background: var(--ink);
-  border-color: var(--ink);
+  background: var(--selected);
+  border-color: var(--outline);
 }
 [aria-current="page"] b {
   color: #ff866c;
@@ -122,8 +159,8 @@ article {
   position: relative;
   border: 1px solid var(--line);
   background:
-    radial-gradient(#cfd2cd 0.7px, transparent 0.9px) 0 0/18px 18px,
-    #eceeea;
+    radial-gradient(var(--dot) 0.7px, transparent 0.9px) 0 0/18px 18px,
+    var(--stage);
   border-radius: 6px;
 }
 canvas {
@@ -142,11 +179,11 @@ canvas:active {
   left: 15px;
   top: 12px;
   pointer-events: none;
-  color: #535e60;
+  color: var(--caption);
 }
 #msg {
   top: 45%;
-  background: #fff;
+  background: var(--control);
   padding: 10px;
 }
 #msg:empty {
@@ -159,7 +196,7 @@ canvas:active {
   margin-left: auto;
 }
 input {
-  accent-color: var(--red);
+  accent-color: #c4321e;
   vertical-align: middle;
 }
 h2 {
@@ -168,7 +205,7 @@ h2 {
   margin: 2px 0 7px;
 }
 p {
-  color: #465254;
+  color: var(--body);
   margin: 0 0 15px;
 }
 dl {
@@ -210,7 +247,7 @@ dd {
 }
 footer,
 .hint {
-  color: #586162;
+  color: var(--muted);
   font-size: 13px;
 }
 footer {
