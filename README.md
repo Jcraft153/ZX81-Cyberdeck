@@ -15,6 +15,12 @@ Compare five reversible case designs in one WebGL 2 viewer. Option E opens first
 
 Drag to rotate, right-drag to pan, and scroll to zoom. With the model focused, use the arrow keys and + or −. Reset restores the current inspection view. These models still need physical fit checks.
 
+## Creator Comments
+
+Option D & E are the current 'best' option for me, still WIP with component placement and designs.
+This is purely a 'for-fun' project, looking to make use of some electronics I had lying around.  
+Not intended to be practical for everyday use - just as a cool thing to take to events.
+
 See the [CAD overview](models/README.md), [layout comparison](models/layouts/README.md), [D assembly](models/option-d/README.md) and [E assembly](models/option-e/README.md) for offline viewers, dimensions and trial procedures.
 
 ## Local preview
