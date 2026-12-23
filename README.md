@@ -1,15 +1,17 @@
 # ZX81 Cyberdeck
 
+[Open the interactive viewer](https://jcraft153.github.io/ZX81-Cyberdeck/)
+
 Compare five reversible case designs in one WebGL 2 viewer. Option E opens first. Use the option links to share a design, or switch among the original layouts to compare them from the same angle.
 
-| Link fragment | Design | What to inspect |
+| Option | Design | What to inspect |
 | --- | --- | --- |
-| #A | Low deck | Header clearance and vent space |
-| #B | Display stack | Pi placement behind the display |
-| #C | Rear access | USB and Ethernet openings |
-| #D-layout | Original clip-on layout | Both original shells and external tray |
-| #D | Detailed clip-on display | Wiring, padded bridges and split DSI guard |
-| #E | Removable Pi and display | USB return, Pi mounts and internal DSI loop |
+| [A](https://jcraft153.github.io/ZX81-Cyberdeck/#A) | Low deck | Header clearance and vent space |
+| [B](https://jcraft153.github.io/ZX81-Cyberdeck/#B) | Display stack | Pi placement behind the display |
+| [C](https://jcraft153.github.io/ZX81-Cyberdeck/#C) | Rear access | USB and Ethernet openings |
+| [D-layout](https://jcraft153.github.io/ZX81-Cyberdeck/#D-layout) | Original clip-on layout | Both original shells and external tray |
+| [D](https://jcraft153.github.io/ZX81-Cyberdeck/#D) | Detailed clip-on display | Wiring, padded bridges and split DSI guard |
+| [E](https://jcraft153.github.io/ZX81-Cyberdeck/#E) | Removable Pi and display | USB return, Pi mounts and internal DSI loop |
 
 Drag to rotate, right-drag to pan, and scroll to zoom. With the model focused, use the arrow keys and + or −. Reset restores the current inspection view. These models still need physical fit checks.
 
@@ -23,4 +25,4 @@ From the repository root, run `python -m http.server 8000 --bind 127.0.0.1` and 
 
 Run `python viewer/export.py ../zx81-site` with a fresh destination. Publish only the exported directory. It includes the viewer, six GLBs and a .nojekyll marker. Regenerate the export after changing a model or the viewer.
 
-The manual [Pages workflow](.github/workflows/pages.yml) publishes the same export from main when GitHub Pages is enabled with GitHub Actions as the source. The current private repository plan does not support Pages.
+The [Pages workflow](.github/workflows/pages.yml) publishes this export when viewer files or layout GLBs change on main. You can also run it manually from GitHub Actions.
