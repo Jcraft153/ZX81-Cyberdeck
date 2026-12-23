@@ -1,5 +1,7 @@
 # ZX81 Cyberdeck · mechanical references
 
+[Option D-v2 flush side ports](option-d-v2/README.md) · [Offline viewer](option-d-v2/viewer.zip) · [CAD clearances](option-d-v2/fit.json)
+
 [Option D with cabling, screen clamps and board mounts](option-d/README.md) · [Inspect the detailed assembly](option-d/viewer.zip)
 
 [Option E with the Pi behind the display](option-e/README.md) · [Compare D and E](option-e/README.md#compare-the-two-prototypes) · [Full-size DSI trials](option-d/paper-fit.pdf)
@@ -10,7 +12,7 @@
 
 ![Two rows of orthographic renders showing the ZX81, both shells and three electronic modules](preview/overview.png)
 
-These are planning models of the photographed hardware. The original housing stays intact. Use the STEP solids to try placement and measure clearance. **Check the original shell before drilling, cutting or ordering a replacement keyboard.**
+These are planning models of the photographed hardware. The reference housing stays intact. D-v2 models enlarged side openings on its own copies of the shells. Use the STEP solids to try placement and measure clearance. **Check the original shell before drilling, cutting or ordering a replacement keyboard.**
 
 ## Files
 

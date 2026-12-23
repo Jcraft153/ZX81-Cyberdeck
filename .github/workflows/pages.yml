@@ -8,6 +8,7 @@ on:
       - viewer/**
       - models/layouts/*.glb
       - models/option-d/*.glb
+      - models/option-d-v2/*.glb
       - models/option-e/*.glb
       - .github/workflows/pages.yml
 

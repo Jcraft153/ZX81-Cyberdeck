@@ -27,7 +27,7 @@ def paint(tris,colors,z,img):
                     z[j,i]=depth
                     img[j,i,:]=colors[k]
 def unit(v):return v/np.linalg.norm(v)
-def view(name,camera,W,H,marks=None):
+def view(name,camera,W,H,marks=None,framing=None):
     scene=trimesh.load_scene(P/(name+'.glb'))
     scene.apply_transform(trimesh.transformations.rotation_matrix(np.pi/2,[1,0,0]))
     m=scene.to_geometry()
@@ -36,8 +36,12 @@ def view(name,camera,W,H,marks=None):
     rot=np.array([right,np.cross(right,n),n]).T
     vs=m.vertices@rot
     centre=(vs.min(axis=0)+vs.max(axis=0))/2
-    vs-=centre
     scale=min((W-80)/np.ptp(vs[:,0]),(H-80)/np.ptp(vs[:,1]))
+    if framing is not None:
+        target_mm,width_mm=framing
+        centre=np.array(target_mm)*.001@rot
+        scale=W*1000/width_mm
+    vs-=centre
     vs*=scale
     vs += [W/2,H/2,0]
     N=m.face_normals@rot

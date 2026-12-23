@@ -249,7 +249,7 @@ def protection():
     add(guard,'Right cover',right,'326372')
     return relief,guard
 
-def dsi():
+def dsi(pi_shift=0):
     p=[]
     def folded_end(name,x,y,start,level,direction,roll,screen=False):
         transform=screenpos if screen else lambda part:part
@@ -273,7 +273,7 @@ def dsi():
                 .lineTo(0,.43).threePointArc((.43,0),(0,-.43)).close().extrude(math.sqrt(512)))
         add(p,name+' fold',transform(crease),COPPER)
         lengths[name+' mitre']=tangent-104+8+math.pi*.55
-    folded_end('Pi DSI',115.5,114,12.5,24.9,1,3.2)
+    folded_end('Pi DSI',115.5+pi_shift,114,12.5,24.9,1,3.2)
     folded_end('Panel DSI',129.6,38,-14.68,-19.3,-1,3.4,True)
     add(p,'Tray flex',screenpos(box(96,46,-20.52,16,36,.24)),AMBER)
     path=rear_path(REAR)
@@ -334,7 +334,7 @@ def project():
     lengths.update({k:round(v,1) for k,v in lengths.items()})
     return parts
 
-def check_guard(parts):
+def check_guard(parts, extra_obstacles=()):
     # A full rectangular sweep encloses both halves throughout 20 mm of
     # lateral travel each. The ribbon stays inside the central free slot.
     travel=20
@@ -360,9 +360,10 @@ def check_guard(parts):
     # With covers removed, allow space below the tray for withdrawing the
     # screws and bridge. Check against the case and harness, not the mating jaw.
     drop=screenpos(box(90,82,-36,28,GRIP,15.6)).val()
-    obstacles=lay.solid([item for k in ('Base','Lid','Power','Pi','USB','Matrix')
+    obstacles=lay.solid([item for k in ('Base','Lid','Power','Pi','USB','Matrix',*extra_obstacles)
                          for item in parts[k]])
     assert drop.distance(obstacles)>0
+    return envelope.distance(fixed), gap
 
 def print_pack(parts):
     """Individual, unscaled mock-up parts. Re-read each STL before packing."""

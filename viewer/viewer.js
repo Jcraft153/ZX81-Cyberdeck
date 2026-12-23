@@ -35,6 +35,7 @@ const paths = {
   C: "layouts/C-rear",
   "D-layout": "layouts/D-saddle",
   D: "option-d/D-detailed",
+  "D-v2": "option-d-v2/D-v2",
   E: "option-e/E-module",
 };
 const common = [
@@ -58,7 +59,19 @@ moduleLayers[8] = ["Power", "Power input", "#d04432"];
 moduleLayers[10] = ["Relief", "Foam rest"];
 moduleLayers[11] = ["Insert", "Rear insert"];
 moduleLayers[12] = ["Leonardo", "Leonardo"];
+const rearLayers = [
+  ...common,
+  ["Insert", "Split insert"],
+  ["Carrier", "Internal side carrier"],
+  ["LAN", "Ethernet", "#50b878"],
+  ["USB1", "USB-A · front", "#16bbcf"],
+  ["USB2", "USB-A · rear", "#7590ef"],
+  ["HDMI", "HDMI adapter", "#b680df"],
+];
+rearLayers[6] = ["USB", "Leonardo USB", "#2182bb"];
+rearLayers[8] = ["Power", "Power lead", "#d04432"];
 let pod,
+  rearPorts,
   layout,
   index,
   settings,
@@ -91,7 +104,9 @@ uniform vec3 eye, rightward, up, centre;
 uniform vec2 scale,pan;
 uniform float dz;
 out vec3 v;
+out vec2 sectionYZ;
 void main(){
+sectionYZ=pos.yz;
 vec3 p=pos-centre+vec3(0,0,dz);
 v=vec3(dot(p,rightward),dot(p,up),dot(p,eye));
 gl_Position=vec4(v.xy*scale+pan,-v.z/430.,1.);
@@ -102,9 +117,12 @@ gl_Position=vec4(v.xy*scale+pan,-v.z/430.,1.);
     `#version 300 es
 precision highp float;
 in vec3 v;
+in vec2 sectionYZ;
+uniform bool rearSection;
 uniform vec3 paint;
 out vec4 outColor;
 void main(){
+if(rearSection && (sectionYZ.x < 170. || sectionYZ.y > 28.)) discard;
 vec3 n=normalize(cross(dFdx(v),dFdy(v)));
 float l=max(dot(n,normalize(vec3(-.4,.75,.72))),0.);
 float rim=max(dot(n,normalize(vec3(.8,.2,.15))),0.);
@@ -286,7 +304,8 @@ outColor=vec4(paint*(.56+.63*l+.23*rim)+vec3(.073*shine+.025*rim),1.);
       ? mode === 3
         ? 345
         : 240
-      : (pod ? [286, 252, 245, 312, 68] : [271, 243, 225, 349, 114])[mode];
+      : (rearPorts ? [275, 222, 225, 349, 128, 89, 89]
+        : pod ? [286, 252, 245, 312, 68] : [271, 243, 225, 349, 114])[mode];
     const w = canvas.width,
       h = canvas.height,
       sz = (2 * Math.min(w, h) * zoom) / span;
@@ -316,11 +335,12 @@ outColor=vec4(paint*(.56+.63*l+.23*rim)+vec3(.073*shine+.025*rim),1.);
     else
       gl.uniform3f(
         u("centre"),
-        mode === 4 ? 104 : 83.5,
-        [94, 96, 135, 87, 182][mode],
-        [40, 16, 49, 120, 47][mode],
+        mode === 4 ? 104 : mode === 5 ? 0 : mode === 6 ? 124 : 83.5,
+        [94, 96, 135, 87, 182, 106, 175][mode],
+        [40, 16, 49, 120, 47, 16, 14][mode],
       );
     gl.uniform2f(u("scale"), sz / w, sz / h);
+    gl.uniform1i(u("rearSection"), rearPorts && mode === 6 ? 1 : 0);
     gl.uniform2fv(u("pan"), pan);
     const active = new Set(
       switches.filter((s) => s.checked).flatMap((s) => s.value.split(" ")),
@@ -452,11 +472,21 @@ outColor=vec4(paint*(.56+.63*l+.23*rim)+vec3(.073*shine+.025*rim),1.);
   async function select(key) {
     request?.abort();
     const controller = (request = new AbortController());
-    const keep = layout && key !== "D" && key !== "E";
-    layout = key !== "D" && key !== "E";
+    rearPorts = key === "D-v2";
+    const nextLayout = !rearPorts && key !== "D" && key !== "E";
+    const keep = layout && nextLayout;
+    layout = nextLayout;
     index = "ABCDE".indexOf(key[0]);
     pod = key === "E";
     settings = inspections(pod);
+    if (rearPorts) {
+      const io = [13, 14, 15, 16, 17, 18];
+      settings[0] = ["Flush side ports", "Two USB-A sockets and Ethernet use enlarged side openings. HDMI and power share the rear insert with the protected ribbon.", rearLayers.map((_, i) => i), -1.8, 0.48];
+      settings[1] = ["Short side leads", "The blue lead runs to the Leonardo. Toggle the amber ribbon to inspect the proposed HDMI adapter below it.", [0, 4, 5, 6, 7, 8, 9, 10, ...io], Math.PI, 1.47];
+      settings[4][2].push(...io);
+      settings.push(["Side ports", "The TV window takes Ethernet. The outer jack holes take USB-A. Both shell halves need trimming. The centre hole has a recessed blank.", [0, 1, 2, 5, 14, 15, 16, 17], -Math.PI/2, 0.07]);
+      settings.push(["Rear insert", "Power and HDMI sit beside the split guard. The cutaway hides the upper loop. Unplug HDMI before sliding the covers off.", [7, 8, 10, 11, 12, 13, 18], Math.PI, 0.2]);
+    }
     for (const part of parts) {
       gl.deleteVertexArray(part.vao);
       part.buffers.forEach((buffer) => gl.deleteBuffer(buffer));
@@ -467,11 +497,11 @@ outColor=vec4(paint*(.56+.63*l+.23*rim)+vec3(.073*shine+.025*rim),1.);
     id("specs").hidden = !layout;
     id("versions").hidden = index !== 3;
     id("code").textContent =
-      "Option " + key[0] + (layout ? " / Layout" : " / Assembly");
+      "Option " + (rearPorts ? key : key[0]) + (layout ? " / Layout" : " / Assembly");
     id("stamp").textContent = layout
       ? "Concept · mounts and cables omitted"
       : "Simulated cable routes";
-    const url = "models/" + paths[key] + ".glb";
+    const url = window.embeddedModel?.url ?? "models/" + paths[key] + ".glb";
     id("download").href = url;
     document.querySelectorAll('a[href^="#"]').forEach((a) => {
       const target = a.closest("nav") ? key[0] : key;
@@ -487,6 +517,7 @@ outColor=vec4(paint*(.56+.63*l+.23*rim)+vec3(.073*shine+.025*rim),1.);
           "Exploded",
           pod ? "DSI loop" : "DSI guard",
         ];
+    if (rearPorts) names.push("Side ports", "Rear insert");
     nav = names.map((name, i) => {
       const b = document.createElement("button");
       b.textContent = name;
@@ -497,7 +528,7 @@ outColor=vec4(paint*(.56+.63*l+.23*rim)+vec3(.073*shine+.025*rim),1.);
     id("layers").replaceChildren();
     switches = layout
       ? []
-      : (pod ? moduleLayers : common).map(([group, name, color]) => {
+      : (rearPorts ? rearLayers : pod ? moduleLayers : common).map(([group, name, color]) => {
           const label = document.createElement("label");
           label.className = "item";
           const box = document.createElement("input");
@@ -539,10 +570,10 @@ outColor=vec4(paint*(.56+.63*l+.23*rim)+vec3(.073*shine+.025*rim),1.);
 const selectModel = gl
   ? renderer()
   : (key) => {
-      id("download").href = "models/" + paths[key] + ".glb";
+      id("download").href = window.embeddedModel?.url ?? "models/" + paths[key] + ".glb";
     };
 function route() {
-  const key = location.hash.slice(1);
+  const key = window.embeddedModel?.key ?? location.hash.slice(1);
   selectModel(Object.hasOwn(paths, key) ? key : "E");
 }
 window.addEventListener("hashchange", route);

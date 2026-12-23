@@ -2,7 +2,7 @@
 
 [Open the interactive viewer](https://jcraft153.github.io/ZX81-Cyberdeck/)
 
-Compare five reversible case designs in one WebGL 2 viewer. Option E opens first. Use the option links to share a design, or switch among the original layouts to compare them from the same angle.
+Compare the case designs in one WebGL 2 viewer. Option E opens first. D-v2 requires cuts to both original shell halves. Use the option links to share a design, or switch among the original layouts to compare them from the same angle.
 
 | Option | Design | What to inspect |
 | --- | --- | --- |
@@ -11,6 +11,7 @@ Compare five reversible case designs in one WebGL 2 viewer. Option E opens first
 | [C](https://jcraft153.github.io/ZX81-Cyberdeck/#C) | Rear access | USB and Ethernet openings |
 | [D-layout](https://jcraft153.github.io/ZX81-Cyberdeck/#D-layout) | Original clip-on layout | Both original shells and external tray |
 | [D](https://jcraft153.github.io/ZX81-Cyberdeck/#D) | Detailed clip-on display | Wiring, padded bridges and split DSI guard |
+| [D-v2](models/option-d-v2/README.md) | Flush side ports | Two USB-A ports and Ethernet on the side, HDMI and power beside the DSI guard |
 | [E](https://jcraft153.github.io/ZX81-Cyberdeck/#E) | Removable Pi and display | USB return, Pi mounts and internal DSI loop |
 
 Drag to rotate, right-drag to pan, and scroll to zoom. With the model focused, use the arrow keys and + or −. Reset restores the current inspection view. These models still need physical fit checks.
@@ -29,6 +30,6 @@ From the repository root, run `python -m http.server 8000 --bind 127.0.0.1` and 
 
 ## Static export
 
-Run `python viewer/export.py ../zx81-site` with a fresh destination. Publish only the exported directory. It includes the viewer, six GLBs and a .nojekyll marker. Regenerate the export after changing a model or the viewer.
+Run `python viewer/export.py ../zx81-site` with a fresh destination. Publish only the exported directory. It includes the viewer, seven GLBs and a .nojekyll marker. Regenerate the export after changing a model or the viewer.
 
 The [Pages workflow](.github/workflows/pages.yml) publishes this export when viewer files or layout GLBs change on main. You can also run it manually from GitHub Actions.

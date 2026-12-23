@@ -14,6 +14,7 @@ FILES = (
     "models/layouts/C-rear.glb",
     "models/layouts/D-saddle.glb",
     "models/option-d/D-detailed.glb",
+    "models/option-d-v2/D-v2.glb",
     "models/option-e/E-module.glb",
 )
 

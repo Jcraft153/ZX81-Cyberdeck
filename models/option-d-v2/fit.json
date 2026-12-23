@@ -1,0 +1,41 @@
+{
+  "paths_mm": {
+    "8 way": 12.319,
+    "5 way": 12.319,
+    "Pi DSI exit": 14.227,
+    "Pi DSI mitre": 43.028,
+    "Panel DSI exit": 6.561,
+    "Panel DSI mitre": 31.928,
+    "DSI loop": 172.468,
+    "DSI path": 304.211,
+    "Extra vs uncovered loop": 23.127,
+    "USB": 233.716,
+    "USB1": 31.1,
+    "USB2": 35.636,
+    "LAN": 19.164,
+    "Power": 50.096
+  },
+  "gaps_mm": {
+    "Guard travel to fixed parts": 0.25,
+    "Guard travel to power": 10.212,
+    "HDMI plug to guard": 4.75,
+    "Ethernet plug to tray clamp": 1.378,
+    "Upper USB jacket to lid": 3.446,
+    "Lower USB jacket to Leonardo USB": 3.266,
+    "Power plug to lid": 0.675,
+    "Power plug to base": 4.45,
+    "HDMI adapter to lid": 2.725,
+    "DSI to heatsinks": 2.58,
+    "DSI to base": 2.0,
+    "PCB to Leonardo": 1.16,
+    "USB1 socket to shell": 0.5,
+    "USB2 socket to shell": 0.5,
+    "LAN socket to shell": 0.5,
+    "PCB to base at +24": 2.255,
+    "USB1 boot to lid at +24": 11.316,
+    "PCB to base at +25": 1.262,
+    "USB1 boot to lid at +25": 10.679,
+    "PCB to base at +26": 0.271,
+    "USB1 boot to lid at +26": 10.102
+  }
+}
