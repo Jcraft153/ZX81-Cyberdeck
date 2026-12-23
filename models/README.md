@@ -1,5 +1,7 @@
 # ZX81 Cyberdeck · mechanical references
 
+[Compare four cyberdeck layouts](layouts/README.md) · [Download the interactive viewer](layouts/viewer.zip)
+
 [Open the full-size overview](preview/overview.png) · [Assembled case](step/zx81-case.step) · [Display with Pi](step/display-pi-study.step)
 
 ![Two rows of orthographic renders showing the ZX81, both shells and three electronic modules](preview/overview.png)

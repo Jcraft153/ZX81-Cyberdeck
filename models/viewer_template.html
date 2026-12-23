@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZX81 · Four layout studies</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f5;color:#1b262e;font:15px/1.45 system-ui,sans-serif}main{max-width:1250px;margin:auto;padding:22px 4% 10px}header,nav,.tools,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding-bottom:18px;border-bottom:2px solid #202b32}h1{font-size:clamp(24px,3.2vw,36px);margin:0;letter-spacing:-1px}header span,small{letter-spacing:1.6px;font-size:12px;font-weight:700;color:#9a422e}nav{margin:18px 0;display:grid;grid-template-columns:repeat(4,1fr)}button{font:inherit;font-weight:600;cursor:pointer;padding:9px 14px;background:#fff;border:1px solid #c5cecf;color:inherit;border-radius:7px}button:hover{border-color:#a2482d}nav button{text-align:left}nav button b{color:#af4930;padding-right:8px}button[aria-pressed=true]{background:#24303a;color:white;border-color:#24303a}button[aria-pressed=true] b{color:#ffac8c}article{display:grid;grid-template-columns:1fr 268px;gap:25px;align-items:center}aside{padding:12px 0}h2{margin:4px 0 8px;font-size:26px}p{margin:0 0 20px;color:#41535c}dl{margin:18px 0}dt,dd{margin:0;padding:10px 0;border-top:1px solid #d5dcdd}dt{width:53%;float:left;clear:left;color:#435663}dd{width:47%;text-align:right;margin-left:53%;font-weight:650}canvas{width:100%;height:clamp(380px,60vh,760px);display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.stage{position:relative;min-width:0;background:radial-gradient(ellipse at center,#fff 32%,#e6ebeb);border-radius:10px}#msg{position:absolute;top:10px;left:14px;color:#5b6a73}.tools{padding:16px 0}.row{justify-content:start;gap:6px}input{accent-color:#a04230;vertical-align:middle;width:134px}footer{font-size:13px;color:#50606a;padding:13px 0;border-top:1px solid #adbabc}label{font-weight:600}.tools button{font-size:14px;padding:8px 12px}@media(max-width:780px){article{grid-template-columns:1fr;gap:0}nav{grid-template-columns:1fr 1fr;gap:6px}button{font-size:14px;padding:9px}canvas{height:46vh;min-height:300px}aside{padding-bottom:0}dl{margin:8px 0}header span{display:none}main{padding-top:12px}p{margin-bottom:10px}}
+</style>
+<main>
+<header><h1>ZX81 &nbsp;/&nbsp; Layout studies</h1><span>PI 3B &nbsp; + &nbsp; 5″ DSI &nbsp; + &nbsp; LEONARDO</span></header>
+<nav aria-label="Layout"><button><b>A</b> Low deck</button><button><b>B</b> Display stack</button><button><b>C</b> Rear access</button><button><b>D</b> Clip-on display</button></nav>
+<article>
+<div>
+<div class="stage"><canvas id="model" aria-label="3D case model. Use arrow keys to turn and plus or minus to zoom." tabindex="0"></canvas><div id="msg" role="status">Loading model…</div></div>
+<div class="tools">
+<div class="row" id="layers"><button>Closed</button><button>Inside</button><button>Electronics</button><button>Exploded</button></div>
+<div class="row"><button id="top">Top</button><button id="rear">Rear</button><button id="home">Reset view</button></div>
+</div></div>
+<aside aria-live="polite"><small id="code"></small><h2 id="title"></h2><p id="desc"></p>
+<dl><dt>Screen tilt</dt><dd id="tilt"></dd><dt>Overall height</dt><dd id="height"></dd><dt>Upper shell</dt><dd id="lid"></dd><dt>Lower shell</dt><dd>Original</dd></dl>
+<small>FIT CHECK</small><p id="issue"></p><label>Zoom &nbsp;<input type="range" min="60" max="210" value="100" id="zoom"></label></aside>
+</article>
+<footer><span>Drag to rotate · Scroll to zoom · Select Inside to hide the lid and screen</span><span>Concept only · Mounts and cables omitted</span></footer>
+</main>
+<script>
+const data=[
+['Low deck',8,48,'The Pi lies flat behind the keyboard. The Leonardo sits under the left half of the keys. This keeps the original footprint and adds about 9 mm in height.','Check the low header clearance and airflow over the bottom vents. The Pi sockets face inward.'],
+['Display stack',24,73,'The Pi fastens face down behind the screen. The Leonardo sits beneath its front edge, leaving more of the base free.','The right side needs a short USB plug. In the Inside view the green underside of the Pi faces you.'],
+['Rear access',40,97,'The raised Pi points its USB and Ethernet sockets towards the rear. The Leonardo lies on the left.','A new rear opening is in the replacement lid. The keyboard USB lead may need to loop back through the expansion slot.'],
+['Clip-on display',25,92,'Both original shells stay in use. The screen sits in an external tray above the lid, with the Leonardo shifted to the right inside.','Check the display ribbon length and the bend through the original rear opening. Clip retention still needs design work.']]
+const files=__GLB_DATA__;
+const id=s=>document.getElementById(s), canvas=id('model'), msg=id('msg')
+const gl=canvas.getContext('webgl2',{antialias:true,alpha:true})
+if(!gl){msg.textContent='WebGL 2 is unavailable. Open comparison.png for static views.';throw Error(msg.textContent)}
+const program=gl.createProgram()
+function shader(type,source){let s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(program,s)}
+shader(gl.VERTEX_SHADER,`#version 300 es
+layout(location=0) in vec3 pos;
+uniform vec3 eye, rightward, up, centre;
+uniform vec2 scale;
+uniform float dz;
+out vec3 v;
+void main(){
+vec3 p=pos-centre+vec3(0,0,dz);
+v=vec3(dot(p,rightward),dot(p,up),dot(p,eye));
+gl_Position=vec4(v.xy*scale,-v.z/430.,1.);
+}`)
+shader(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;
+in vec3 v;
+uniform vec3 paint;
+out vec4 outColor;
+void main(){
+vec3 n=normalize(cross(dFdx(v),dFdy(v)));
+float l=max(dot(n,normalize(vec3(-.4,.75,.72))),0.);
+float rim=max(dot(n,normalize(vec3(.8,.2,.15))),0.);
+float shine=pow(max(dot(n,normalize(vec3(-.24,.4,1.))),0.),18.);
+outColor=vec4(paint*(.56+.63*l+.23*rim)+vec3(.073*shine+.025*rim),1.);
+}`)
+gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program))
+gl.useProgram(program);gl.enable(gl.DEPTH_TEST)
+const u=n=>gl.getUniformLocation(program,n)
+let models=[],index=0,mode=0,az=.48,el=.57,zoom=1
+const nav=[...document.querySelectorAll('nav button')],layers=[...document.querySelectorAll('#layers button')]
+function unpack(data){
+const v=new DataView(data),len=v.getUint32(12,true),info=JSON.parse(new TextDecoder().decode(new Uint8Array(data,20,len)))
+const read=i=>{const a=info.accessors[i],b=info.bufferViews[a.bufferView],T={5121:Uint8Array,5125:Uint32Array,5126:Float32Array}[a.componentType]
+return new T(data,28+len+(b.byteOffset||0)+(a.byteOffset||0),a.count*({VEC3:3,VEC4:4,SCALAR:1}[a.type]))}
+return info.meshes.map(m=>{
+const p=m.primitives[0],pts=read(p.attributes.POSITION),idx=read(p.indices),rgb=read(p.attributes.COLOR_0)
+const vao=gl.createVertexArray();gl.bindVertexArray(vao)
+for(const [target,arr] of [[gl.ARRAY_BUFFER,pts],[gl.ELEMENT_ARRAY_BUFFER,idx]]){
+gl.bindBuffer(target,gl.createBuffer());gl.bufferData(target,arr,gl.STATIC_DRAW)}
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0)
+return {vao,group:m.name.split(' / ')[0],rgb:[rgb[0]/255,rgb[1]/255,rgb[2]/255],count:idx.length}
+})
+}
+function draw(){
+if(!models[index])return
+const w=canvas.width,h=canvas.height,sz=2*Math.min(w,h)*zoom/(mode===3?345:235)
+gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el)
+gl.uniform3f(u('eye'),sa*ce,-ca*ce,se);gl.uniform3f(u('up'),-sa*se,ca*se,ce);gl.uniform3f(u('rightward'),ca,sa,0)
+gl.uniform3f(u('centre'),83.5,87.5,mode===3?108:mode===0||mode===2?data[index][2]*.42:17)
+gl.uniform2f(u('scale'),sz/w,sz/h)
+for(const m of models[index]){
+if(mode===1&&!['Base','Pi','Leonardo'].includes(m.group))continue
+if(mode===2&&!['Pi','Leonardo','Display'].includes(m.group))continue
+const lift={Base:0,Leonardo:36,Pi:65,Lid:98,Keys:98,Trim:145,Display:145,Saddle:145}
+gl.bindVertexArray(m.vao);gl.uniform1f(u('dz'),mode===3?lift[m.group]:0)
+gl.uniform3fv(u('paint'),m.rgb);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0)}
+}
+function select(i){
+index=i;const [title,angle,height,desc,note]=data[i]
+for(const [k,v] of Object.entries({title,code:'OPTION '+ 'ABCD'[i],tilt:angle+'°',height:height+' mm',desc,issue:note,lid:i===3?'Original':'Replacement'}))id(k).textContent=v
+nav.forEach((btn,n)=>btn.setAttribute('aria-pressed',n===i))
+if(!models[i])models[i]=unpack(Uint8Array.from(atob(files[i]),ch=>ch.charCodeAt(0)).buffer)
+msg.textContent='';draw()
+}
+function layer(i){mode=i;layers.forEach((btn,n)=>btn.setAttribute('aria-pressed',n===i));draw()}
+function camera(a,e,z=1){az=a;el=Math.max(-1.5708,Math.min(1.5708,e));zoom=Math.max(.6,Math.min(2.1,z));id('zoom').value=zoom*100;draw()}
+nav.forEach((b,i)=>b.onclick=()=>select(i));layers.forEach((b,i)=>b.onclick=()=>layer(i))
+id('top').onclick=()=>camera(0,Math.PI/2);id('rear').onclick=()=>camera(Math.PI,.18)
+id('home').onclick=()=>camera(.48,.57);id('zoom').oninput=e=>camera(az,el,e.target.value/100)
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId)
+canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))camera(az-e.movementX*.009,el+e.movementY*.009,zoom)}
+canvas.onwheel=e=>{e.preventDefault();camera(az,el,zoom*Math.exp(-e.deltaY*.001))}
+canvas.onkeydown=e=>{const step={ArrowLeft:[-.1,0,0],ArrowRight:[.1,0,0],ArrowUp:[0,.1,0],ArrowDown:[0,-.1,0],'+':[0,0,.1],'-':[0,0,-.1]}[e.key];if(step){e.preventDefault();camera(az+step[0],el+step[1],zoom+step[2])}}
+new ResizeObserver(()=>{const s=Math.min(devicePixelRatio,2);canvas.width=canvas.clientWidth*s;canvas.height=canvas.clientHeight*s;draw()}).observe(canvas)
+layer(0);select(0)
+</script>
+</html>
