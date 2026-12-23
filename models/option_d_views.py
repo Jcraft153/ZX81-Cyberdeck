@@ -78,12 +78,12 @@ def guard_preview():
     label(42,900,'The tray, its fixed upper jaw and the case are hidden. Test grip and access with paper before fitting a live cable.',22)
     page.save(OUT/'guard.png')
 
-def viewer():
+def viewer(out=OUT,glb=GLB,option='D'):
     html=(OUT.parent/'option_d_view.html').read_text(encoding='utf8')
-    html=html.replace('__MODEL__',base64.b64encode(GLB.read_bytes()).decode())
-    (OUT/'viewer.html').write_text(html,encoding='utf8')
-    with zipfile.ZipFile(OUT/'viewer.zip','w',zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr('ZX81-D.html',html)
+    html=html.replace('__OPTION__',option).replace('__MODEL__',base64.b64encode(glb.read_bytes()).decode())
+    (out/'viewer.html').write_text(html,encoding='utf8')
+    with zipfile.ZipFile(out/'viewer.zip','w',zipfile.ZIP_DEFLATED) as archive:
+        archive.writestr(f'ZX81-{option}.html',html)
 if __name__=='__main__':
     preview()
     guard_preview()

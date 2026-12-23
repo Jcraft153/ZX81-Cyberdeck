@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-option="__OPTION__">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ZX81 · Option D assembly</title>
+<title>ZX81 · Option __OPTION__ assembly</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7f5;color:#1b262e;font:15px/1.45 system-ui,sans-serif}main{max-width:1250px;margin:auto;padding:22px 4% 10px}header,nav,.tools,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding-bottom:18px;border-bottom:2px solid #202b32}h1{font-size:clamp(24px,3.2vw,36px);margin:0;letter-spacing:-1px}header span,small{letter-spacing:1.6px;font-size:12px;font-weight:700;color:#9a422e}nav{margin:18px 0;display:grid;grid-template-columns:repeat(4,1fr)}button{font:inherit;font-weight:600;cursor:pointer;padding:9px 14px;background:#fff;border:1px solid #c5cecf;color:inherit;border-radius:7px}button:hover{border-color:#a2482d}nav button{text-align:left}nav button b{color:#af4930;padding-right:8px}button[aria-pressed=true]{background:#24303a;color:white;border-color:#24303a}button[aria-pressed=true] b{color:#ffac8c}article{display:grid;grid-template-columns:1fr 268px;gap:25px;align-items:center}aside{padding:12px 0}h2{margin:4px 0 8px;font-size:26px}p{margin:0 0 20px;color:#41535c}dl{margin:18px 0}dt,dd{margin:0;padding:10px 0;border-top:1px solid #d5dcdd}dt{width:53%;float:left;clear:left;color:#435663}dd{width:47%;text-align:right;margin-left:53%;font-weight:650}canvas{width:100%;height:clamp(380px,60vh,760px);display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.stage{position:relative;min-width:0;background:radial-gradient(ellipse at center,#fff 32%,#e6ebeb);border-radius:10px}#msg{position:absolute;top:10px;left:14px;color:#5b6a73}.tools{padding:16px 0}.row{justify-content:start;gap:6px}input{accent-color:#a04230;vertical-align:middle;width:134px}footer{font-size:13px;color:#50606a;padding:13px 0;border-top:1px solid #adbabc}label{font-weight:600}.tools button{font-size:14px;padding:8px 12px}@media(max-width:780px){article{grid-template-columns:1fr;gap:0}nav{grid-template-columns:1fr 1fr;gap:6px}button{font-size:14px;padding:9px}canvas{height:46vh;min-height:300px}aside{padding-bottom:0}dl{margin:8px 0}header span{display:none}main{padding-top:12px}p{margin-bottom:10px}}
 aside .item{display:flex;gap:9px;align-items:center;min-height:34px}aside input[type=checkbox]{width:16px;height:16px;margin:0}.swatch{width:13px;height:13px;border-radius:50%}aside label{cursor:pointer}aside p{margin:5px 0 12px}aside h2{font-size:23px}.tools{justify-content:start}#focus{margin-left:auto}.tools label{font-weight:500}canvas{height:clamp(470px,65vh,840px)}@media(max-width:780px){canvas{height:46vh;min-height:290px}aside .item{min-height:40px}}
 @media(min-width:781px){nav{grid-template-columns:repeat(5,1fr)}}
 </style>
 <main>
-<header><h1>ZX81 &nbsp;/&nbsp; Clip-on display</h1><span>OPTION D &nbsp; / &nbsp; MECHANICAL STUDY</span></header>
+<header><h1>ZX81 &nbsp;/&nbsp; Clip-on display</h1><span>OPTION __OPTION__ &nbsp; / &nbsp; MECHANICAL STUDY</span></header>
 <nav aria-label="Inspection mode"><button><b>01</b> Assembly</button><button><b>02</b> Wiring</button><button><b>03</b> Screen tray</button><button><b>04</b> Exploded</button><button><b>05</b> DSI guard</button></nav>
 <article>
 <div>
@@ -86,7 +86,24 @@ return {vao,name:m.name.split(' / ')[1],group:m.name.split(' / ')[0],rgb:[rgb[0]
 }
 
 let pan=[0,0],dragButton=0
-const settings=[
+const pod=document.documentElement.dataset.option==='E'
+if(pod){
+ document.querySelector('h1').textContent='ZX81  /  Removable Pi and display'
+ nav[4].lastChild.textContent=' DSI loop'
+ const rename=(i,layer,label)=>{switches[i].value=layer;switches[i].parentElement.lastChild.textContent=label}
+ rename(4,'Pi','Pi 3B')
+ rename(8,'Power','Power input')
+ rename(10,'Relief','Foam rest')
+ rename(11,'Insert','Rear insert')
+ rename(12,'Leonardo','Leonardo')
+}
+const settings=pod?[
+ ['Clip-on module','The Pi rides behind the screen. Disconnect power and USB before lifting the module. The DSI link stays inside.',[0,1,2,3,4,5,6,7,8,9,10,11,12],.88,.52],
+ ['USB return','The blue cable runs from the Leonardo through the rear insert to the right-hand Pi port. The Pi is hidden.',[0,5,6,9,11,12],0,1.4],
+ ['Behind the display','The Pi uses the four inner bosses. Toggle the tray to inspect the USB and power openings.',[3,4,5,7,8,10],-.3,-1],
+ ['Module removal','The Pi, display and short ribbon lift together. Power and USB are hidden and keep their fitted positions when shown.',[0,1,2,3,4,5,7,9,10,11,12],.77,.37],
+ ['Internal return','One smooth return joins the sockets. The 50 mm flex must accommodate both insertions, stiffeners and bend limits.',[3,4,7,10],-.32,-.43]
+]:[
  ['Closed case','The display sits on cushioned rails at 25°. Select DSI guard to inspect the protected rear loop.',[0,1,2,3,4,5,6,7,8,9,10,11,12],.55,.56],
  ['Inside the base','Follow the amber ribbon to the padded bridge above the power lead. The diagonal fold needs a paper trial.',[0,4,5,6,7,8,9,10],0,1.39],
  ['Tray underside','The service opening exposes the panel latch. Check tool access with the tray clamped in place.',[2,3,5,7,10],-.54,-.8],
@@ -103,11 +120,12 @@ function preset(i){
  pan=[0,0];camera(a,e)
 }
 function draw(){
-const w=canvas.width,h=canvas.height,sz=2*Math.min(w,h)*zoom/[271,243,225,349,114][mode]
+const w=canvas.width,h=canvas.height,sz=2*Math.min(w,h)*zoom/(pod?[286,252,245,312,68]:[271,243,225,349,114])[mode]
 gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
 const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el)
 gl.uniform3f(u('eye'),sa*ce,-ca*ce,se);gl.uniform3f(u('up'),-sa*se,ca*se,ce);gl.uniform3f(u('rightward'),ca,sa,0)
-gl.uniform3f(u('centre'),mode===4?104:83.5,[94,96,135,87,182][mode],[40,16,49,120,47][mode])
+if(pod)gl.uniform3f(u('centre'),mode===4?49:83.5,[96,96,130,96,126][mode],[48,22,65,94,66][mode])
+else gl.uniform3f(u('centre'),mode===4?104:83.5,[94,96,135,87,182][mode],[40,16,49,120,47][mode])
 gl.uniform2f(u('scale'),sz/w,sz/h);gl.uniform2fv(u('pan'),pan)
 const active=new Set(switches.filter(s=>s.checked).flatMap(s=>s.value.split(' ')))
 for(const m of parts){
@@ -118,7 +136,7 @@ if(mode===1&&m.group==='Fasteners')continue
 if(mode===2&&m.group==='DSI'&&m.name.startsWith('Pi'))continue
 if(mode===2&&m.name==='Rear DSI loop')continue
 if(mode===1&&m.group==='DSI'&&(m.name.startsWith('Panel')||m.name==='Tray flex'))continue
-const lift={Base:0,Leonardo:33,Pi:33,Lid:83,Keys:83,Trim:155,Display:155,Saddle:110,Fasteners:110,Mounts:m.name.includes('M2.5')?48:12}
+const lift=pod?{Pi:92,Display:92,Saddle:92,Fasteners:92,Relief:92,DSI:92}:{Base:0,Leonardo:33,Pi:33,Lid:83,Keys:83,Trim:155,Display:155,Saddle:110,Fasteners:110,Mounts:m.name.includes('M2.5')?48:12}
 gl.bindVertexArray(m.vao);gl.uniform1f(u('dz'),mode===3?lift[m.group]||0:0)
 gl.uniform3fv(u('paint'),m.rgb);gl.drawElements(gl.TRIANGLES,m.count,gl.UNSIGNED_INT,0)}
 }

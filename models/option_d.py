@@ -90,9 +90,13 @@ def cradle():
             tray=tray.cut(cyl(x,y,-27,1.45,5))
             bolts.append(screenpos(screw(x,y,-26,1.2,16,2.22,1.5,True)))
             spacers.append(screenpos(tube(x,y,-24,2.72,1.4,11)))
-    p=[];fix=[]
+    fix=[]
     add(fix,'Panel M2.5 x 16',group(bolts),STEEL)
     add(fix,'11 mm hollow spacers',group(spacers),BRASS)
+    return mount_tray(tray,fix)
+
+def mount_tray(tray,fix,bezel_z=0):
+    p=[]
     # One-piece wings, tied into the tray. The shoes carry the vertical load.
     pads=[];barrels=[];knobs=[]
     tan=math.tan(math.radians(25))
@@ -132,7 +136,7 @@ def cradle():
     add(fix,'Slotted thumb wheels',group(knobs),RED)
     # A thin removable bezel bridges the original cosmetic trim to the housing.
     rim=box(17,-5,0,133,87,.65,4).cut(box(20.6,-2.35,-1,125.8,81.9,3,2.6))
-    add(p,'Bezel flange',screenpos(rim),'343e49')
+    add(p,'Bezel flange',screenpos(rim.translate((0,0,bezel_z))),'343e49')
     return p,fix
 
 def spine(points):
@@ -367,7 +371,10 @@ def print_pack(parts):
     pieces={'insert-bottom':lower,'insert-top':upper,'bridge-print-twice':jaw(False).val(),
             'tray':parts['Saddle'][0][1]}
     pieces.update({n.lower().replace(' ','-'):s for n,s,_ in parts['Guard']})
-    with tempfile.TemporaryDirectory(dir=OUT) as folder:
+    write_stls(OUT/'DSI-mockup.zip',pieces)
+
+def write_stls(target,pieces):
+    with tempfile.TemporaryDirectory(dir=target.parent) as folder:
         for name,shape in pieces.items():
             file=Path(folder)/(name+'.stl')
             shape.exportStl(str(file),.025,.12)
@@ -377,11 +384,11 @@ def print_pack(parts):
             mesh.export(file)
             mesh=trimesh.load_mesh(file)
             assert mesh.is_volume and mesh.body_count==1,name
-        with zipfile.ZipFile(OUT/'DSI-mockup.zip','w',zipfile.ZIP_DEFLATED) as archive:
+        with zipfile.ZipFile(target,'w',zipfile.ZIP_DEFLATED) as archive:
             for file in sorted(Path(folder).glob('*.stl')):
                 archive.write(file,file.name)
 
-def audit(parts):
+def audit(parts,unchanged=None):
     # Cache solid bounds to test individual fasteners and small cable contacts.
     allparts=[]
     for k,items in parts.items():
@@ -392,7 +399,7 @@ def audit(parts):
                 allparts.append((k,name,sh,np.array([v.xmin,v.ymin,v.zmin]),np.array([v.xmax,v.ymax,v.zmax])))
     print('Solids',len(allparts),'paths',lengths,flush=True)
     issues=[]
-    orig={'Base','Lid','Keys','Pi','Leonardo','Display','Trim'}
+    orig=unchanged if unchanged is not None else {'Base','Lid','Keys','Pi','Leonardo','Display','Trim'}
     for (ka,a,sa,la,ha),(kb,bb,sb,lb,hb) in itertools.combinations(allparts,2):
         if ka in orig and kb in orig:continue
         if any(np.minimum(ha,hb)-np.maximum(la,lb)<.00001):continue

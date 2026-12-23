@@ -2,6 +2,8 @@
 
 [Option D with cabling, screen clamps and board mounts](option-d/README.md) · [Inspect the detailed assembly](option-d/viewer.zip)
 
+[Option E with the Pi behind the display](option-e/README.md) · [Compare D and E](option-e/README.md#compare-the-two-prototypes) · [Full-size DSI trials](option-d/paper-fit.pdf)
+
 [Compare four cyberdeck layouts](layouts/README.md) · [Download the interactive viewer](layouts/viewer.zip)
 
 [Open the full-size overview](preview/overview.png) · [Assembled case](step/zx81-case.step) · [Display with Pi](step/display-pi-study.step)

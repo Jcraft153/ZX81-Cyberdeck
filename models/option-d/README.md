@@ -4,6 +4,8 @@
 
 [DSI guard and test procedure](#dsi-guard) · [Full-size A4 paper trial](paper-fit.pdf) · [Mock-up STLs](DSI-mockup.zip)
 
+[Compare with Option E](../option-e/README.md#compare-the-two-prototypes), which moves the Pi into the display tray and keeps the DSI ribbon inside.
+
 Extract the viewer ZIP and open **ZX81-D.html** in a WebGL 2 browser. Use **Wiring** for the base, **Screen tray** for the panel fixings and **Exploded** for vertical separation. Toggle the layers to inspect individual leads. Right-drag pans. The cable layers retain their fitted geometry in exploded view.
 
 ![Option D with two side thumbscrews, a shared rear cable exit and a low-profile keyboard adapter](assembly.png)
