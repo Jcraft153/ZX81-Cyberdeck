@@ -1,0 +1,7 @@
+cadquery==2.8.0
+trimesh==5.2.6
+numpy>=2.0
+numba
+scipy
+pillow
+matplotlib
