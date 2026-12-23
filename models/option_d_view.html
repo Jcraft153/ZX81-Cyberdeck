@@ -6,10 +6,11 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f6f7f5;color:#1b262e;font:15px/1.45 system-ui,sans-serif}main{max-width:1250px;margin:auto;padding:22px 4% 10px}header,nav,.tools,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{padding-bottom:18px;border-bottom:2px solid #202b32}h1{font-size:clamp(24px,3.2vw,36px);margin:0;letter-spacing:-1px}header span,small{letter-spacing:1.6px;font-size:12px;font-weight:700;color:#9a422e}nav{margin:18px 0;display:grid;grid-template-columns:repeat(4,1fr)}button{font:inherit;font-weight:600;cursor:pointer;padding:9px 14px;background:#fff;border:1px solid #c5cecf;color:inherit;border-radius:7px}button:hover{border-color:#a2482d}nav button{text-align:left}nav button b{color:#af4930;padding-right:8px}button[aria-pressed=true]{background:#24303a;color:white;border-color:#24303a}button[aria-pressed=true] b{color:#ffac8c}article{display:grid;grid-template-columns:1fr 268px;gap:25px;align-items:center}aside{padding:12px 0}h2{margin:4px 0 8px;font-size:26px}p{margin:0 0 20px;color:#41535c}dl{margin:18px 0}dt,dd{margin:0;padding:10px 0;border-top:1px solid #d5dcdd}dt{width:53%;float:left;clear:left;color:#435663}dd{width:47%;text-align:right;margin-left:53%;font-weight:650}canvas{width:100%;height:clamp(380px,60vh,760px);display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.stage{position:relative;min-width:0;background:radial-gradient(ellipse at center,#fff 32%,#e6ebeb);border-radius:10px}#msg{position:absolute;top:10px;left:14px;color:#5b6a73}.tools{padding:16px 0}.row{justify-content:start;gap:6px}input{accent-color:#a04230;vertical-align:middle;width:134px}footer{font-size:13px;color:#50606a;padding:13px 0;border-top:1px solid #adbabc}label{font-weight:600}.tools button{font-size:14px;padding:8px 12px}@media(max-width:780px){article{grid-template-columns:1fr;gap:0}nav{grid-template-columns:1fr 1fr;gap:6px}button{font-size:14px;padding:9px}canvas{height:46vh;min-height:300px}aside{padding-bottom:0}dl{margin:8px 0}header span{display:none}main{padding-top:12px}p{margin-bottom:10px}}
 aside .item{display:flex;gap:9px;align-items:center;min-height:34px}aside input[type=checkbox]{width:16px;height:16px;margin:0}.swatch{width:13px;height:13px;border-radius:50%}aside label{cursor:pointer}aside p{margin:5px 0 12px}aside h2{font-size:23px}.tools{justify-content:start}#focus{margin-left:auto}.tools label{font-weight:500}canvas{height:clamp(470px,65vh,840px)}@media(max-width:780px){canvas{height:46vh;min-height:290px}aside .item{min-height:40px}}
+@media(min-width:781px){nav{grid-template-columns:repeat(5,1fr)}}
 </style>
 <main>
 <header><h1>ZX81 &nbsp;/&nbsp; Clip-on display</h1><span>OPTION D &nbsp; / &nbsp; MECHANICAL STUDY</span></header>
-<nav aria-label="Inspection mode"><button><b>01</b> Assembly</button><button><b>02</b> Wiring</button><button><b>03</b> Screen tray</button><button><b>04</b> Exploded</button></nav>
+<nav aria-label="Inspection mode"><button><b>01</b> Assembly</button><button><b>02</b> Wiring</button><button><b>03</b> Screen tray</button><button><b>04</b> Exploded</button><button><b>05</b> DSI guard</button></nav>
 <article>
 <div>
 <div class="stage"><canvas id="model" aria-label="3D case model. Use arrow keys to turn and plus or minus to zoom." tabindex="0"></canvas><div id="msg" role="status">Loading model…</div></div>
@@ -29,6 +30,9 @@ aside .item{display:flex;gap:9px;align-items:center;min-height:34px}aside input[
 <label class="item"><input type="checkbox" value="DSI"><span class="swatch" style="background:#d89523"></span>DSI ribbon</label>
 <label class="item"><input type="checkbox" value="Power"><span class="swatch" style="background:#d04432"></span>Power and insert</label>
 <label class="item"><input type="checkbox" value="Matrix"><span class="swatch" style="background:#a45328"></span>Keyboard adapter</label>
+<label class="item"><input type="checkbox" value="Relief">Padded bridges</label>
+<label class="item"><input type="checkbox" value="Left">Left cover</label>
+<label class="item"><input type="checkbox" value="Right">Right cover</label>
 </aside></article>
 <footer><span>Drag to rotate · Scroll to zoom · Right-drag to pan</span><span>Simulated harness and proposed fixings · Physical fit unverified</span></footer>
 </main>
@@ -83,10 +87,11 @@ return {vao,name:m.name.split(' / ')[1],group:m.name.split(' / ')[0],rgb:[rgb[0]
 
 let pan=[0,0],dragButton=0
 const settings=[
- ['Closed case','The display sits on cushioned rails at 25°. Turn to the rear to see the two leads sharing the expansion port.',[0,1,2,3,4,5,6,7,8,9],.55,.56],
- ['Inside the base','Follow the blue USB lead around the front and the amber ribbon out of the rear. Hide the boards to see the mounting pads.',[0,4,5,6,7,8,9],0,1.39],
- ['Tray underside','Four hollow spacers support the panel. Hide the tray to inspect the display connector and mitre fold.',[2,3,5,7],-.54,-.8],
- ['Hardware stack','The assemblies are separated vertically. Cables are hidden by default and stay in their fitted positions when enabled.',[0,1,2,3,4,5],.65,.34]
+ ['Closed case','The display sits on cushioned rails at 25°. Select DSI guard to inspect the protected rear loop.',[0,1,2,3,4,5,6,7,8,9,10,11,12],.55,.56],
+ ['Inside the base','Follow the amber ribbon to the padded bridge above the power lead. The diagonal fold needs a paper trial.',[0,4,5,6,7,8,9,10],0,1.39],
+ ['Tray underside','The service opening exposes the panel latch. Check tool access with the tray clamped in place.',[2,3,5,7,10],-.54,-.8],
+ ['Hardware stack','The assemblies are separated vertically. Cables and the rear guard stay in their fitted positions when enabled.',[0,1,2,3,4,5],.65,.34],
+ ['Rear channel','Toggle the left and right covers to inspect the loop between the two padded bridges. Bend limits are unverified.',[0,1,2,3,7,8,10,11],2.1,.12]
 ]
 function preset(i){
  mode=i
@@ -98,15 +103,16 @@ function preset(i){
  pan=[0,0];camera(a,e)
 }
 function draw(){
-const w=canvas.width,h=canvas.height,sz=2*Math.min(w,h)*zoom/[271,243,225,349][mode]
+const w=canvas.width,h=canvas.height,sz=2*Math.min(w,h)*zoom/[271,243,225,349,114][mode]
 gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
 const ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el)
 gl.uniform3f(u('eye'),sa*ce,-ca*ce,se);gl.uniform3f(u('up'),-sa*se,ca*se,ce);gl.uniform3f(u('rightward'),ca,sa,0)
-gl.uniform3f(u('centre'),83.5,[94,96,135,87][mode],[40,16,49,120][mode])
+gl.uniform3f(u('centre'),mode===4?104:83.5,[94,96,135,87,182][mode],[40,16,49,120,47][mode])
 gl.uniform2f(u('scale'),sz/w,sz/h);gl.uniform2fv(u('pan'),pan)
 const active=new Set(switches.filter(s=>s.checked).flatMap(s=>s.value.split(' ')))
 for(const m of parts){
-if(!active.has(m.group))continue
+if(!active.has(m.group==='Guard'?m.name.split(' ')[0]:m.group))continue
+if(m.group==='Relief'&&((mode===1&&m.name.startsWith('Panel'))||(mode===2&&m.name.startsWith('Insert'))))continue
 if(mode===2&&m.group==='Mounts')continue
 if(mode===1&&m.group==='Fasteners')continue
 if(mode===2&&m.group==='DSI'&&m.name.startsWith('Pi'))continue

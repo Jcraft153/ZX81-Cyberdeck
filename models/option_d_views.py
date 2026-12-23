@@ -32,11 +32,11 @@ def preview():
         render.P=Path(folder)
         plate(20,128,846,590,[.77,-1,.69])
         plate(20,798,846,433,[-.54,1,.45])
-        plate(895,132,875,930,[0,-.13,1],'Base Pi Leonardo USB Power Mounts Matrix DSI')
+        plate(895,132,875,930,[0,-.13,1],'Base Pi Leonardo USB Power Mounts Matrix DSI Relief')
         text(54,718,'01   Complete assembly',29,strong=True)
         text(54,759,'Padded clamp arms grip the original case.',24,'#4c5b64')
         text(54,1232,'02   Rear opening',29,strong=True)
-        text(54,1273,'Power and display flex share a removable insert.',24,'#4c5b64')
+        text(54,1273,'A split channel shields the loop above the power lead.',24,'#4c5b64')
         text(948,1070,'03   Wiring and board mounts',29,strong=True)
         for i,(col,t) in enumerate([('#db9728','DSI ribbon'),('#2182bb','USB data'),
                                      ('#ce4433','Power input'),('#965130','Keyboard flex')]):
@@ -49,6 +49,35 @@ def preview():
     text(48,1353,'Proposed hardware and cable paths. Confirm the folds, keyboard adapter and clamp fit on the real parts.',25,'#455462')
     page.save(OUT/'assembly.png')
 
+def guard_preview():
+    page=Image.new('RGB',(1520,960),'#f7f8f7')
+    pen=ImageDraw.Draw(page)
+    def label(x,y,t,size=24,strong=False,colour='#23333d'):
+        pen.text((x,y),t,font=font(size,strong),fill=colour)
+    label(42,26,'ZX81   /   Rear ribbon guard',44,True)
+    label(1120,42,'OPTION D    /    PAPER FIT',23,True,'#ac4938')
+    pen.line((42,100,1478,100),fill='#23333d',width=3)
+    with tempfile.TemporaryDirectory() as folder:
+        render.P=Path(folder)
+        for i,eye in enumerate(([.65,1,.22],[1,.32,.12])):
+            scene=trimesh.load_scene(GLB)
+            for name in list(scene.geometry):
+                layer,part=name.split(' / ',1)
+                keep=(layer=='Guard' and not (i and part=='Right cover') or
+                      layer=='Relief' or part=='Rear DSI loop' or
+                      layer=='Power' and part in ('Two part slot protector','External feed stub'))
+                if not keep:scene.delete_geometry(name)
+            scene.export(str(render.P/'guard.glb'))
+            frame=render.view('guard',eye,1440,1260)
+            page.paste(frame.resize((720,630),Image.Resampling.LANCZOS),(20+i*750,118))
+    label(42,754,'01    Closed channel',30,True)
+    label(792,754,'02    Right cover removed',30,True)
+    label(42,805,'Both halves slide sideways after the tape comes off.')
+    label(792,805,'Two soft-lined bridges hold the amber strip.')
+    pen.line((42,875,1478,875),fill='#abb6bc',width=2)
+    label(42,900,'The tray, its fixed upper jaw and the case are hidden. Test grip and access with paper before fitting a live cable.',22)
+    page.save(OUT/'guard.png')
+
 def viewer():
     html=(OUT.parent/'option_d_view.html').read_text(encoding='utf8')
     html=html.replace('__MODEL__',base64.b64encode(GLB.read_bytes()).decode())
@@ -57,4 +86,5 @@ def viewer():
         archive.writestr('ZX81-D.html',html)
 if __name__=='__main__':
     preview()
+    guard_preview()
     viewer()

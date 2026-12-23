@@ -2,8 +2,10 @@
 import math
 from pathlib import Path
 import sys, itertools, json
+import zipfile, tempfile
 import numpy as np
 import cadquery as cq
+import trimesh
 import build as b
 import layouts as lay
 from build import box,cyl,tube,add,group,along_x
@@ -21,6 +23,14 @@ RED='d04432'
 BLUE='2182bb'
 IVORY='e4e5da'
 lengths={}
+REAR=202
+GRIP=7.5
+FLEX_X=104
+HALF_WIDTH=8
+THICKNESS=.24
+HALF_GAP=1.5
+MOUTH=9.25
+WALL=1.5
 def screenpos(obj):
     return lay.tilted(obj,25,87,57)
 
@@ -51,9 +61,26 @@ def hardware():
     add(p,'Original case screws, nominal',group(case),'737c84')
     return p
 
+def jaw(upper):
+    """Local origin at slot centre. Hard shoulders set the pad gap."""
+    part=box(-14,0,0,28,GRIP,3.6,.45)
+    slot=box(-MOUTH,-1,-1,2*MOUTH,GRIP+2,HALF_GAP+1).edges('|Y').fillet(.35)
+    part=part.cut(slot)
+    # Round both lips of the through slot.
+    lips=[e for e in part.edges().vals() if abs(e.Center().z-HALF_GAP)<.01
+          and e.Length()>16]
+    part=part.newObject(lips).fillet(.35)
+    for x in (-11.6,11.6):
+        part=part.cut(cyl(x,GRIP/2,-1,.85 if upper else 1.12,6))
+    return part if upper else part.mirror('XY')
+
 def cradle():
     tray=box(17,-5,-26,133,87,26,4).cut(box(19,-3,-24,129,83,27,2))
-    tray=tray.cut(box(93,78,-23.5,23,6,7).edges('|Y').fillet(1.25))
+    # Open to the underside so the freed panel tail can drop out with the
+    # tray still clamped. Keep the rear crossbar above the fixed jaw.
+    tray=tray.cut(box(91,21,-27,47,41,5,3))
+    tray=tray.cut(box(94.75,58,-27,18.5,26,8.1).edges('|Y').fillet(.5))
+    tray=tray.union(jaw(True).translate((FLEX_X,82,-20.4)))
     # Vent slots punched through the tray floor.
     slots=[box(x,y,-27,3.2,15,5,1.48) for x in range(38,87,7) for y in (13,48)]
     tray=tray.cut(group(slots))
@@ -108,8 +135,7 @@ def cradle():
     add(p,'Bezel flange',screenpos(rim),'343e49')
     return p,fix
 
-def lead(name,points,rad,axis=None,width=16):
-    # Circular cable cross section swept on a centreline of lines and fillets.
+def spine(points):
     edges=[]
     v=[cq.Vector(*pt[:3]) for pt in points]
     start=v[0]
@@ -121,15 +147,19 @@ def lead(name,points,rad,axis=None,width=16):
         run=r/math.tan(angle)
         u=v[i]+a*run
         w=v[i]+d*run
-        assert (u-start).dot(a)<1e-5,(name,i)
+        assert (u-start).dot(a)<1e-5,(points,i)
         if (u-start).Length>1e-5:edges.append(cq.Edge.makeLine(start,u))
         centre=v[i]+(a+d).normalized()*(r/math.sin(angle))
         mid=centre-(a+d).normalized()*r
         edges.append(cq.Edge.makeThreePointArc(u,mid,w))
         start=w
     if (start-v[-1]).Length>1e-5:edges.append(cq.Edge.makeLine(start,v[-1]))
-    wire=cq.Wire.assembleEdges(edges)
-    lengths[name]=round(wire.Length(),1)
+    return cq.Wire.assembleEdges(edges)
+
+def lead(name,points,rad,axis=None,width=16):
+    wire=spine(points)
+    v=[cq.Vector(*pt[:3]) for pt in points[:2]]
+    lengths[name]=wire.Length()
     if axis:
         plane=cq.Plane(v[0],xDir=axis,normal=v[1]-v[0])
         return cq.Workplane(plane).rect(width,rad).sweep(wire,isFrenet=True)
@@ -157,11 +187,13 @@ def round_cables():
     body=box(94.4,171.5,4,62.2,3.5,16.1,.4)
     body=body.cut(cq.Workplane('XZ',origin=(108.4,176,8.45)).circle(2.35).extrude(6))
     body=body.cut(box(95.35,170,14.6,17.3,7,2.4).edges('|Y').fillet(.55))
+    body=body.union(jaw(True).translate((FLEX_X,175,15.8)))
     # The insert separates at the cable centre. Cross-head screws from
     # below retain the two pieces and the end pads locate it in the slot.
     halves=[]
     for z,h in [(4,4.45),(8.45,11.65)]:
-        half=body.intersect(box(94,170,z,64,7,h))
+        half=body.intersect(box(89,170,z,70,22,h))
+        assert len(half.solids().vals())==1
         for x in (118,149):
             half=half.cut(cyl(x,173.25,3,.85,13)).cut(cyl(x,173.25,3,1.46,2.3))
         halves.append(half)
@@ -172,6 +204,46 @@ def round_cables():
     add(power,'Insert edge pads',group([box(x,173.18,11.5,.4,.92,4.8)
                                         for x in (94,156.6)]),BLACK)
     return usb,power
+
+def rear_path(rear,trim=None):
+    """Common centreline for ribbon and guard. Trim the two straight ends."""
+    angle=math.radians(25)
+    station=82+(trim or 0)
+    y=87+station*math.cos(angle)+20.4*math.sin(angle)
+    z=57+station*math.sin(angle)-20.4*math.cos(angle)
+    height=z+(rear-y)*math.tan(angle)
+    start=[(122,26),(132,26,12),(164,15.8,14)] if trim is None else [(175+trim,15.8)]
+    return [(FLEX_X,*v) for v in start+[(rear,15.8,10),(rear,height,11),(y,z)]]
+
+def protection():
+    relief=[]
+    for name,y,z in [('Insert',175,15.8),('Panel',82,-20.4)]:
+        def place(shape):
+            moved=shape.translate((FLEX_X,y,z))
+            return screenpos(moved) if name=='Panel' else moved
+        add(relief,name+' bridge',place(jaw(False)),TEAL)
+        pads=[]
+        for sign in (-1,1):
+            pad=box(-8.5,.75,THICKNESS/2,17,GRIP-1.5,HALF_GAP-THICKNESS/2,.4)
+            pads.append(place(pad if sign==1 else pad.mirror('XY')))
+        add(relief,name+' soft liners',group(pads),'89cdc3')
+        add(relief,name+' M2 x 6',group([place(screw(x,GRIP/2,-3.6,.8,6,1.75,1.25,True))
+                                          for x in (-11.6,11.6)]),STEEL)
+
+    # C sections slide sideways off the seated cable. In this plane +v is -Z.
+    route=rear_path(REAR,GRIP+.25)
+    wire=spine(route)
+    plane=cq.Plane(route[0],xDir=(1,0,0),normal=(0,1,0))
+    a,h=MOUTH,HALF_GAP
+    w,t=a+WALL,h+WALL
+    profile=[(0,-t),(w,-t),(w,t),(0,t),(0,h),(a,h),(a,-h),(0,-h)]
+    outline=cq.Workplane(plane).polyline(profile).close().val()
+    outline=outline.fillet2D(.4,outline.Vertices())
+    right=cq.Workplane(plane).add(outline).toPending().sweep(wire,isFrenet=True)
+    guard=[]
+    add(guard,'Left cover',right.mirror('YZ',(FLEX_X,0,0)),TEAL)
+    add(guard,'Right cover',right,'326372')
+    return relief,guard
 
 def dsi():
     p=[]
@@ -196,18 +268,15 @@ def dsi():
         crease=(cq.Workplane(pl).moveTo(0,-.67).threePointArc((.67,0),(0,.67))
                 .lineTo(0,.43).threePointArc((.43,0),(0,-.43)).close().extrude(math.sqrt(512)))
         add(p,name+' fold',transform(crease),COPPER)
-        lengths[name+' mitre']=round(tangent-104+8+math.pi*.55,1)
+        lengths[name+' mitre']=tangent-104+8+math.pi*.55
     folded_end('Pi DSI',115.5,114,12.5,24.9,1,3.2)
     folded_end('Panel DSI',129.6,38,-14.68,-19.3,-1,3.4,True)
     add(p,'Tray flex',screenpos(box(96,46,-20.52,16,36,.24)),AMBER)
-    angle=math.radians(25)
-    y=87+82*math.cos(angle)+20.4*math.sin(angle)
-    z=57+82*math.sin(angle)-20.4*math.cos(angle)
-    height=z+(193-y)*math.tan(angle)
-    path=[(104,122,26),(104,132,26,12),(104,164,15.8,14),
-          (104,193,15.8,10),(104,193,height,11),(104,y,z)]
-    add(p,'Rear DSI loop',lead('DSI loop',path,.24,(1,0,0)),AMBER)
-    lengths['DSI path']=round(36+sum(v for k,v in lengths.items() if 'DSI' in k and k!='DSI path'),1)
+    path=rear_path(REAR)
+    add(p,'Rear DSI loop',lead('DSI loop',path,THICKNESS,(1,0,0),2*HALF_WIDTH),AMBER)
+    lengths['DSI path']=36+sum(lengths[k] for k in
+        ('Pi DSI exit','Pi DSI mitre','Panel DSI exit','Panel DSI mitre','DSI loop'))
+    lengths['Extra vs uncovered loop']=spine(path).Length()-spine(rear_path(193)).Length()
     return p
 
 def keyboard_flex():
@@ -250,13 +319,67 @@ def keyboard_flex():
     return p
 
 def project():
+    lengths.clear()
     parts,_=lay.assemble('D-saddle',lay.parts())
     parts['Saddle'],parts['Fasteners']=cradle()
     parts['Mounts']=hardware()
     parts['USB'],parts['Power']=round_cables()
     parts['DSI']=dsi()
+    parts['Relief'],parts['Guard']=protection()
     parts['Matrix']=keyboard_flex()
+    lengths.update({k:round(v,1) for k,v in lengths.items()})
     return parts
+
+def check_guard(parts):
+    # A full rectangular sweep encloses both halves throughout 20 mm of
+    # lateral travel each. The ribbon stays inside the central free slot.
+    travel=20
+    route=rear_path(REAR,GRIP+.25)
+    plane=cq.Plane(route[0],xDir=(1,0,0),normal=(0,1,0))
+    envelope=(cq.Workplane(plane).rect(2*(MOUTH+WALL+travel),2*(HALF_GAP+WALL))
+              .sweep(spine(route),isFrenet=True).val())
+    assert envelope.isValid() and travel>HALF_WIDTH
+    ribbon=lay.solid(parts['DSI'])
+    for name,s,_ in parts['Guard']:
+        assert s.distance(ribbon)>1, name
+    loop=next(s for n,s,_ in parts['DSI'] if n=='Rear DSI loop')
+    assert loop.distance(lay.solid(parts['Base']))>1.9
+    limit=envelope.BoundingBox().ymin
+    fixed=lay.solid([item for k,items in parts.items() if k not in ('Guard','DSI')
+                     for item in items if item[1].BoundingBox().ymax>limit-.25])
+    assert envelope.distance(fixed)>.24
+    feed=next(s for n,s,_ in parts['Power'] if n=='External feed stub')
+    gap=envelope.distance(feed)
+    assert gap>2.4
+    print('Cover travel clear, minimum power gap %.2f mm'%gap,flush=True)
+
+    # With covers removed, allow space below the tray for withdrawing the
+    # screws and bridge. Check against the case and harness, not the mating jaw.
+    drop=screenpos(box(90,82,-36,28,GRIP,15.6)).val()
+    obstacles=lay.solid([item for k in ('Base','Lid','Power','Pi','USB','Matrix')
+                         for item in parts[k]])
+    assert drop.distance(obstacles)>0
+
+def print_pack(parts):
+    """Individual, unscaled mock-up parts. Re-read each STL before packing."""
+    insert=next(s for n,s,_ in parts['Power'] if n=='Two part slot protector')
+    lower,upper=sorted(insert.Solids(),key=lambda s:s.Center().z)
+    pieces={'insert-bottom':lower,'insert-top':upper,'bridge-print-twice':jaw(False).val(),
+            'tray':parts['Saddle'][0][1]}
+    pieces.update({n.lower().replace(' ','-'):s for n,s,_ in parts['Guard']})
+    with tempfile.TemporaryDirectory(dir=OUT) as folder:
+        for name,shape in pieces.items():
+            file=Path(folder)/(name+'.stl')
+            shape.exportStl(str(file),.025,.12)
+            mesh=trimesh.load_mesh(file)
+            mesh.update_faces(mesh.nondegenerate_faces())
+            mesh.apply_translation(-mesh.bounds[0])
+            mesh.export(file)
+            mesh=trimesh.load_mesh(file)
+            assert mesh.is_volume and mesh.body_count==1,name
+        with zipfile.ZipFile(OUT/'DSI-mockup.zip','w',zipfile.ZIP_DEFLATED) as archive:
+            for file in sorted(Path(folder).glob('*.stl')):
+                archive.write(file,file.name)
 
 def audit(parts):
     # Cache solid bounds to test individual fasteners and small cable contacts.
@@ -284,7 +407,9 @@ if __name__=='__main__':
     parts=project()
     hits=audit(parts)
     assert not hits,hits
+    check_guard(parts)
     if '--check' not in sys.argv:
+        print_pack(parts)
         lay.OUT=OUT
         lay.write_layout('D-detailed',parts)
         (OUT/'paths.json').write_text(json.dumps(lengths,indent=2),encoding='utf8')

@@ -5,8 +5,9 @@
   "Pi DSI mitre": 18.0,
   "Panel DSI exit": 6.6,
   "Panel DSI mitre": 31.9,
-  "DSI loop": 149.3,
-  "DSI path": 256.0,
+  "DSI loop": 172.5,
+  "DSI path": 279.2,
+  "Extra vs uncovered loop": 23.1,
   "8 way": 12.3,
   "5 way": 12.3
 }
