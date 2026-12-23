@@ -1,20 +1,3 @@
-const themeButton = document.getElementById("theme");
-const root = document.documentElement;
-
-function updateThemeLabel() {
-  themeButton.textContent = root.dataset.theme === "light" ? "Dark mode" : "Light mode";
-}
-updateThemeLabel();
-themeButton.onclick = () => {
-  root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
-  updateThemeLabel();
-  try {
-    localStorage.setItem("zx81-theme", root.dataset.theme);
-  } catch {
-    // Keep the selection for this page even without storage.
-  }
-};
-
 const data = [
   [
     "Low deck",

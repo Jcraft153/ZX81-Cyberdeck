@@ -1,5 +1,6 @@
 """Export the static viewer without copying private repository contents."""
 import argparse
+import hashlib
 import shutil
 from pathlib import Path
 
@@ -24,6 +25,13 @@ def export(destination):
         target = destination / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / name, target)
+    # Keep the HTML and its assets in sync across browser cache lifetimes.
+    page = destination / "index.html"
+    html = page.read_text(encoding="utf8")
+    for asset in ("viewer/style.css", "viewer/viewer.js"):
+        version = hashlib.sha256((destination / asset).read_bytes()).hexdigest()[:12]
+        html = html.replace(f'"{asset}"', f'"{asset}?v={version}"')
+    page.write_text(html, encoding="utf8")
     (destination / ".nojekyll").touch()
 
 
