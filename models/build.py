@@ -80,9 +80,26 @@ join0,join1=9.5,20.5
 def seam(y): return join0+(join1-join0)*y/D
 def keys(y): return 16.4+0.071*y
 def deck(y): return 28.5+0.071*(y-76)
-S = [(18,17,8),(149,17,8),(27,112,14),(86,150,14),(149,140,14)]
-X = [(51,80,14),(128,153,14)]
-# All post coordinates and heights can be corrected independently.
+# (estimated X, estimated Y, measured projection from the local inside skin)
+# S posts meet a seat in the lower shell. X posts have no matching seat.
+S = [(18,17,7),(149,17,7),(27,112,17),(86,150,22),(149,140,20)]
+X = [(51,80,15),(128,153,22)]
+POST_OD, BORE_D = 4.5, 2.0
+RIB_LENGTH, RIB_WIDTH = 2.0, 1.0
+RIB_SETBACK = 1.0  # estimated axial distance below free end
+
+def inner_z(y):
+    # Same YZ stations used in the cavity cutter below. The bore is blind.
+    if y <= 71:
+        return keys(y)-wall-0.8
+    if y < 77:
+        return inner_z(71)+(y-71)*(inner_z(77)-inner_z(71))/6
+    if y <= 145:
+        return deck(y)-wall
+    return deck(145)-wall+(y-145)*(36.9-(deck(145)-wall))/25.5
+
+def post_end(y,height):
+    return inner_z(y)-height
 
 def ports(q):
     # Rounded TV window and three openings in an inset connector strip
@@ -109,7 +126,9 @@ def lower():
         b=b.cut(box(31,32+10*i,-1,26,3,5,0.45))
     for x,y in [(16,16),(151,16),(16,143),(151,143)]:
         b=b.cut(box(x-7,y-5,-1,14,10,1.65,0.5))
-    for x,y,z in S:
+    for x,y,height in S:
+        # The lower seats were not measured. Mate to the revised lid tips.
+        z=post_end(y,height)
         b=b.union(cyl(x,y,1.8,3.8,z-1.8))
         b=b.cut(cyl(x,y,-1,1.65,z+2)).cut(cyl(x,y,-1,3.05,z-2.5))
     # Form a recessed wall below the three jacks.
@@ -128,8 +147,8 @@ def upper():
               (abs(e.Center().x-83.5)>80 or e.Center().y in (0,175,76,145,171))]
     outer=outer.newObject(topedges).fillet(1.55)
     cavity=section([(wall,0),(D-wall,0),(D-wall,35.4),(170.5,36.9),
-        (145,deck(145)-wall),(77,deck(77)-wall),(71,keys(71)-wall-0.8),
-        (wall,keys(wall)-wall-0.8)],wall,W-2*wall)
+        (145,inner_z(145)),(77,inner_z(77)),(71,inner_z(71)),
+        (wall,inner_z(wall))],wall,W-2*wall)
     p=outer.cut(cavity)
     # Membrane recess and a pass-through at the rear right of the key field.
     p=p.cut(keyplane(box(3.2,3,-0.8,160.6,66,4,2)))
@@ -137,14 +156,16 @@ def upper():
     p=p.union(box(1,74,13,4,44,11).intersect(outer))
     p=p.cut(box(-1,75,10,4,42,13).edges('|X').fillet(2))
     p=ports(p)
-    for x,y,z in S+X:
-        end=(keys(y)-2.8 if y<70 else deck(y)-wall)
-        if y>=145: end+=0.105*(y-145)
-        boss=cyl(x,y,z,2.55,end-z+1.1)
-        for a in [0,90,180]:
-            fin=box(x,y-0.55,z+1,4.15,1.1,end-z-0.35)
+    for x,y,height in S+X:
+        z=post_end(y,height)
+        # Extend into the sloped skin to join all four ribs at their roots.
+        radius=POST_OD/2
+        boss=cyl(x,y,z,radius,height+1.1)
+        fin=box(x,y-RIB_WIDTH/2,z+RIB_SETBACK,radius+RIB_LENGTH,
+                RIB_WIDTH,height+1.1-RIB_SETBACK)
+        for a in (0,90,180,270):
             boss=boss.union(fin.rotate((x,y,0),(x,y,1),a))
-        p=p.union(boss).cut(cyl(x,y,z-0.5,1.1,end-z+0.5))
+        p=p.union(boss).cut(cyl(x,y,z-0.5,BORE_D/2,height+0.5))
     # A shallow raised type designation on the equipment deck
     badge=lettering('ZX81',20,11,-0.18,9,0.72).rotate((0,0,0),(1,0,0),
         math.degrees(math.atan(0.071))).translate((0,76,28.5))

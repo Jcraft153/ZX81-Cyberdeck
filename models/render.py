@@ -27,7 +27,7 @@ def paint(tris,colors,z,img):
                     z[j,i]=depth
                     img[j,i,:]=colors[k]
 def unit(v):return v/np.linalg.norm(v)
-def view(name,camera,W,H):
+def view(name,camera,W,H,marks=None):
     scene=trimesh.load_scene(P/(name+'.glb'))
     scene.apply_transform(trimesh.transformations.rotation_matrix(np.pi/2,[1,0,0]))
     m=scene.to_geometry()
@@ -35,8 +35,10 @@ def view(name,camera,W,H):
     right=unit(np.cross([0,0,1 if camera[2]>0 else -1],n))
     rot=np.array([right,np.cross(right,n),n]).T
     vs=m.vertices@rot
-    vs-=(vs.min(axis=0)+vs.max(axis=0))/2
-    vs*=min((W-80)/np.ptp(vs[:,0]),(H-80)/np.ptp(vs[:,1]))
+    centre=(vs.min(axis=0)+vs.max(axis=0))/2
+    vs-=centre
+    scale=min((W-80)/np.ptp(vs[:,0]),(H-80)/np.ptp(vs[:,1]))
+    vs*=scale
     vs += [W/2,H/2,0]
     N=m.face_normals@rot
     diffuse=np.clip(N@unit([-0.48,-0.63,0.78]),0,1)
@@ -55,7 +57,15 @@ def view(name,camera,W,H):
     img *= (1-gaussian_filter(occ,1)*0.048)[:,:,None]
     shade=gaussian_filter(np.roll(mask.astype('float32'),(12,6),axis=(0,1)),13)
     img[~mask]=np.array([247,248,247])-(shade[~mask]*45)[:,None]
-    return Image.fromarray(np.clip(img,0,255).astype('uint8'))
+    plate=Image.fromarray(np.clip(img,0,255).astype('uint8'))
+    if marks:
+        draw=ImageDraw.Draw(plate)
+        for point,t,colour,offset in marks:
+            px,py,_=(np.array(point)*0.001@rot-centre)*scale+[W/2,H/2,0]
+            draw.ellipse((px-39,py-39,px+39,py+39),outline=colour,width=5)
+            draw.text((px+offset[0],py+offset[1]),t,font=font(52,True),fill=colour,
+                      anchor='mm',stroke_fill='#232830',stroke_width=5)
+    return plate
 
 def font(size,bold=False):
     return ImageFont.truetype(font_manager.findfont(font_manager.FontProperties(
@@ -84,3 +94,34 @@ if __name__=='__main__':
     pen.line((56,1384,1744,1384),fill='#a4adb2',width=2)
     label(56,1412,'Individual views scaled to fit. Verify shell dimensions on the original before cutting.',25,'#515f68')
     sheet.save(P/'overview.png')
+
+    from build import S,X,post_end,POST_OD,BORE_D,RIB_LENGTH,RIB_WIDTH
+    palette={7:'#68ecf1',15:'#ff86f6',17:'#ffdf57',20:'#b0f570',22:'#ff8982'}
+    offsets=[(100,54),(-76,84),(-10,106),(-78,-65),(-78,-74),(-70,-72),(-107,-3)]
+    marks=[((x,y,post_end(y,h)),str(h),palette[h],offset)
+           for (x,y,h),offset in zip(S+X,offsets)]
+    sheet=Image.new('RGB',(1260,898),'#f7f8f7')
+    pen=ImageDraw.Draw(sheet)
+    label(42,26,'ZX81   /   Upper shell',42,bold=True)
+    label(868,42,'POST HEIGHTS     /     mm',23,'#9b4036',True)
+    pen.line((42,96,1218,96),fill='#30343a',width=2)
+    sheet.paste(view('zx81-lid',[-0.5,1,-1.75],1640,1390,marks).resize(
+        (820,695),Image.Resampling.LANCZOS),(6,108))
+    label(855,139,'Post end view',28,bold=True)
+    cx,cy,k=1029,345,31
+    outer=POST_OD*k/2
+    half=RIB_WIDTH*k/2
+    ext=outer+RIB_LENGTH*k
+    for a,b in [(ext,half),(half,ext)]:
+        pen.rectangle((cx-a,cy-b,cx+a,cy+b),fill='#343e48')
+    for radius,col in [(outer,'#343e48'),(BORE_D*k/2,'#f7f8f7')]:
+        pen.ellipse((cx-radius,cy-radius,cx+radius,cy+radius),fill=col)
+    for i,(key,v) in enumerate([('Bore',BORE_D),('Outer diameter',POST_OD),
+                                ('Rib length',RIB_LENGTH),('Rib width',RIB_WIDTH),
+                                ('Across ribs',POST_OD+2*RIB_LENGTH)]):
+        y=521+49*i
+        label(855,y,key,23)
+        pen.text((1205,y),f'{v:.1f} mm',font=font(23,True),fill='#202731',anchor='ra')
+    pen.line((42,808,1218,808),fill='#a4adb2',width=2)
+    label(42,830,'Height runs from the local inside surface to the post tip. Centre positions are estimated.',23,'#515f68')
+    sheet.save(P/'lid-posts.png')

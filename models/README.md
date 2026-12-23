@@ -13,7 +13,7 @@ All dimensions below are in millimetres, including connector overhangs. STEP and
 | Part | STEP | GLB | Overall X × Y × Z |
 | --- | --- | --- | --- |
 | Complete ZX81 case with membrane | [CAD](step/zx81-case.step) | [3D](preview/zx81-case.glb) | 167 × 175 × 38.98 |
-| Upper shell with posts and ribbon slot | [CAD](step/zx81-lid.step) | [3D](preview/zx81-lid.glb) | 167 × 175 × 30.98 |
+| Upper shell with posts and ribbon slot | [CAD](step/zx81-lid.step) | [3D](preview/zx81-lid.glb) | 167 × 175 × 31.17 |
 | Lower shell with vents and screw seats | [CAD](step/zx81-base.step) | [3D](preview/zx81-base.glb) | 167 × 175 × 20.50 |
 | Original keyboard reference | [CAD](step/zx81-keyboard.step) | [3D](preview/zx81-keyboard.glb) | 159.8 × 65.09 × 5.35 installed |
 | Raspberry Pi 3 Model B V1.2 with two heatsinks | [CAD](step/raspberry-pi-3b.step) | [3D](preview/raspberry-pi-3b.glb) | 89.08 × 58.5 × 19.2 |
@@ -33,9 +33,25 @@ GitHub also previews the [lid STL](stl/zx81-lid.stl) and [base STL](stl/zx81-bas
 
 The ZX81 origin is the front-left corner of its bounding box on the base plane. X runs right, Y runs to the expansion port, Z runs up. Both halves and the keyboard use that same origin. The empty shell was reconstructed from the owner's gridded photos, rear and side tape views, and published overall dimensions. The tape and grid are at different heights from some features, so the photo measurements have perspective error.
 
-The five fastening centres, in XY from this origin, are approximately (18, 17), (149, 17), (27, 112), (86, 150) and (149, 140). The two additional upper posts are near (51, 80) and (128, 153). Nominal wall thickness is 2 mm. Treat post heights, screw bores, wall draft, port profiles, seam, lettering and key recess as estimates. Mould details, rubber feet, fasteners, keyboard tails and tape are omitted. There is no manufacturing tolerance or shrink allowance.
+### Upper-shell measurements
 
-For a closer match, photograph the assembled ZX81 directly overhead alongside a ruler in the plane of the keys. Measure the keyboard recess width, depth and corner radius, the front and rear shell heights, wall thickness, and post centres and heights relative to the mating rim. A side view of the display with a ruler would confirm the boss and connector heights on this unit.
+![Lid underside showing the seven post heights and a dimensioned end view](preview/lid-posts.png)
+
+The owner's annotated photo gives heights along the post axes from the local inside surface to the free end. The model uses a 4.5 mm outside diameter, a 2 mm bore and four radial ribs per post. Each rib extends 2 mm beyond the cylinder and is 1 mm wide, giving 8.5 mm across opposite ribs. The rib setback of 1 mm and the blind bore depth are estimates.
+
+| Mark | Estimated XY centres (mm) | Reported lid height (mm) | Inferred lower seat Z from base underside (mm) |
+| --- | --- | ---: | ---: |
+| Cyan | (18, 17) and (149, 17) | 7 | 7.8 each |
+| Magenta | (51, 80) | 15 | No seat |
+| Yellow | (27, 112) | 17 | 12.1 |
+| Green | (149, 140) | 20 | 11.0 |
+| Red | (86, 150) and (128, 153) | 22 | 10.5 at (86, 150) only |
+
+Each lower seat meets its lid post in the current closed model. These five seat elevations depend on the estimated inner profile and assume direct contact. Check the spacing on the real base before designing brackets, particularly if a spacer or PCB sits between the two parts.
+
+The case video shows the tape across the opening at about 10 seconds and lengthwise at about 29 seconds. The tape and post tips are at different levels. The model retains its nominal 167 × 175 footprint and photo-estimated centres. The new screen edge photo is consistent with roughly 13 mm from front glass to the mounting faces. It does not independently resolve the DSI connector height.
+
+Nominal wall thickness is 2 mm. Wall draft, port profiles, seam, lettering and key recess remain approximate. Mould details, rubber feet, fasteners, keyboard tails and tape are omitted. There is no manufacturing tolerance or shrink allowance.
 
 | Hardware | CAD origin and reference geometry |
 | --- | --- |

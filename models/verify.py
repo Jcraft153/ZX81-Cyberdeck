@@ -9,7 +9,7 @@ ROOT=Path(__file__).parent
 # Number of solids and XYZ spans (mm), in CAD coordinates.
 expected={
     'zx81-case':(95,[167,175,39]),
-    'zx81-lid':(1,[167,175,31]),
+    'zx81-lid':(1,[167,175,31.17]),
     'zx81-base':(1,[167,175,20.5]),
     'zx81-keyboard':(93,[159.8,65.09,5.35]),
     'raspberry-pi-3b':(160,[89.08,58.5,19.2]),
@@ -18,11 +18,32 @@ expected={
     'display-pi-study':(242,[121,77.2,30.6])
 }
 
+def check_posts(lid):
+    """Inspect the manufactured features in the exported STEP, independent of build.py."""
+    posts=[(18,17,7),(149,17,7),(51,80,15),(27,112,17),
+           (149,140,20),(86,150,22),(128,153,22)]
+    circles=[(e.arcCenter(),e.radius()) for e in lid.Edges()
+             if e.geomType()=='CIRCLE' and e.IsClosed()]
+    for x,y,h in posts:
+        at_axis=[(c.z,r) for c,r in circles if abs(c.x-x)+abs(c.y-y)<1e-5]
+        end,root=sorted(z for z,r in at_axis if abs(r-1)<1e-5)
+        assert abs(root-end-h)<1e-5,(x,y,root-end)
+        assert any(abs(z-end)+abs(r-2.25)<1e-5 for z,r in at_axis)
+        for dx,dy in [(1,0),(0,1),(-1,0),(0,-1)]:
+            def inside(length,offset):
+                return lid.isInside((x+length*dx-offset*dy,y+length*dy+offset*dx,end+2))
+            assert inside(4.24,0) and not inside(4.26,0)
+            for sign in [-1,1]:
+                assert inside(3,sign*0.49) and not inside(3,sign*0.51)
+        print(f'  Lid ({x}, {y})  {root-end:.1f} mm, four ribs OK',flush=True)
+
 def verify(name,count,dims):
     model=cq.importers.importStep(str(ROOT/'step'/(name+'.step')))
     solids=model.solids().vals()
     assert len(solids)==count,(name,len(solids))
     assert all(s.isValid() and s.Volume()>0 for s in solids),name
+    if name=='zx81-lid':
+        check_posts(solids[0])
     bounds=cq.Compound.makeCompound(solids).BoundingBox()
     spans=np.array([bounds.xlen,bounds.ylen,bounds.zlen])
     assert np.allclose(spans,dims,atol=0.05),(name,spans)
