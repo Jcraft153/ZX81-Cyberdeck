@@ -1,5 +1,7 @@
 # ZX81 Cyberdeck · mechanical references
 
+[Option D with cabling, screen clamps and board mounts](option-d/README.md) · [Inspect the detailed assembly](option-d/viewer.zip)
+
 [Compare four cyberdeck layouts](layouts/README.md) · [Download the interactive viewer](layouts/viewer.zip)
 
 [Open the full-size overview](preview/overview.png) · [Assembled case](step/zx81-case.step) · [Display with Pi](step/display-pi-study.step)

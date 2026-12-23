@@ -1,0 +1,12 @@
+{
+  "USB": 238.1,
+  "Power stub": 64.0,
+  "Pi DSI exit": 14.2,
+  "Pi DSI mitre": 18.0,
+  "Panel DSI exit": 6.6,
+  "Panel DSI mitre": 31.9,
+  "DSI loop": 149.3,
+  "DSI path": 256.0,
+  "8 way": 12.3,
+  "5 way": 12.3
+}

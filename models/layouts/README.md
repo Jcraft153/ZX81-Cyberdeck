@@ -1,5 +1,7 @@
 # ZX81 Cyberdeck · four layout studies
 
+The [detailed Option D assembly](../option-d/README.md) adds simulated cable routes, a keyboard interposer and mounting hardware to the original clip-on layout.
+
 [Download the offline 3D viewer](viewer.zip) · [Full-size comparison](comparison.png)
 
 Extract the ZIP and open **ZX81-layouts.html** in a WebGL 2 browser. Drag to rotate or use the arrow keys. Choose **Inside** to hide the display and upper shell, **Electronics** to leave all three devices visible, or **Exploded** to separate the parts. Use **Rear** on C to see the port opening. Changing layouts keeps the viewing angle. All placements are at 1:1 scale in the CAD files.
