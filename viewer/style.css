@@ -1,0 +1,279 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #202425;
+  --red: #bb311e;
+  --line: #c9cbc5;
+}
+body {
+  margin: 0;
+  background: #f8f8f4;
+  color: var(--ink);
+  font:
+    15px/1.5 system-ui,
+    sans-serif;
+}
+main {
+  width: min(94%, 1390px);
+  margin: 0 auto;
+  padding: 24px 0;
+}
+header,
+footer,
+.tools,
+nav a,
+#modes,
+#versions {
+  display: flex;
+  align-items: center;
+}
+header,
+footer {
+  justify-content: space-between;
+}
+h1 {
+  font-size: clamp(25px, 3vw, 38px);
+  line-height: 1;
+  margin: 0;
+  letter-spacing: -0.06em;
+  font-weight: 550;
+}
+strong {
+  font-weight: 900;
+  color: var(--red);
+  margin-right: 0.18em;
+}
+small,
+header span,
+#stamp {
+  font:
+    700 12px/1.5 Consolas,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+small,
+#download {
+  color: var(--red);
+}
+nav {
+  margin: 23px 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+nav a,
+button,
+#versions a {
+  font: 600 14px system-ui;
+  text-decoration: none;
+  cursor: pointer;
+  color: inherit;
+  background: white;
+  border: 1px solid var(--line);
+  padding: 10px 14px;
+  border-radius: 5px;
+}
+nav a {
+  gap: 12px;
+  font-size: 16px;
+}
+b {
+  font:
+    700 18px Consolas,
+    monospace;
+  color: var(--red);
+}
+a:hover,
+button:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+[aria-current="page"],
+button[aria-pressed="true"] {
+  color: white;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+[aria-current="page"] b {
+  color: #ff866c;
+}
+article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 295px;
+  gap: 32px;
+}
+#modes,
+.tools,
+#versions {
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+#versions[hidden] {
+  display: none;
+}
+.stage {
+  position: relative;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(#cfd2cd 0.7px, transparent 0.9px) 0 0/18px 18px,
+    #eceeea;
+  border-radius: 6px;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: clamp(440px, 61vh, 860px);
+  touch-action: none;
+  cursor: grab;
+}
+canvas:active {
+  cursor: grabbing;
+}
+#stamp,
+#msg {
+  position: absolute;
+  left: 15px;
+  top: 12px;
+  pointer-events: none;
+  color: #535e60;
+}
+#msg {
+  top: 45%;
+  background: #fff;
+  padding: 10px;
+}
+#msg:empty {
+  display: none;
+}
+.tools {
+  margin: 12px 0 6px;
+}
+.tools label {
+  margin-left: auto;
+}
+input {
+  accent-color: var(--red);
+  vertical-align: middle;
+}
+h2 {
+  letter-spacing: -0.04em;
+  font-size: 27px;
+  margin: 2px 0 7px;
+}
+p {
+  color: #465254;
+  margin: 0 0 15px;
+}
+dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin: 24px 0;
+}
+dt,
+dd {
+  border-top: 1px solid var(--line);
+  padding: 9px 0;
+  margin: 0;
+}
+dd {
+  text-align: right;
+  font-weight: 650;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 31px;
+  cursor: pointer;
+}
+.item input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+.swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+#download {
+  display: inline-block;
+  font-weight: 600;
+  margin: 14px 0;
+}
+footer,
+.hint {
+  color: #586162;
+  font-size: 13px;
+}
+footer {
+  border-top: 1px solid var(--line);
+  padding: 15px 0;
+  margin-top: 14px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 960px) {
+  article {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  nav a {
+    font-size: 14px;
+    padding: 10px;
+    gap: 6px;
+  }
+  canvas {
+    height: 50vh;
+  }
+  #layers {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .item {
+    min-height: 42px;
+  }
+}
+@media (max-width: 680px) {
+  header span {
+    display: none;
+  }
+  main {
+    padding: 16px 0;
+  }
+  nav {
+    grid-template-columns: 1fr 1fr;
+    margin: 14px 0;
+  }
+  nav a:last-child {
+    grid-column: span 2;
+  }
+  canvas {
+    height: 41vh;
+    min-height: 285px;
+  }
+  button,
+  #versions a {
+    font-size: 13px;
+    padding: 9px 8px;
+  }
+  .tools label {
+    width: 100%;
+    display: flex;
+    gap: 10px;
+    margin: 6px 0;
+  }
+  #zoom {
+    flex: 1;
+  }
+  #layers {
+    grid-template-columns: 1fr;
+  }
+}

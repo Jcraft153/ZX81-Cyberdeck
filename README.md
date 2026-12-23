@@ -1,0 +1,26 @@
+# ZX81 Cyberdeck
+
+Compare five reversible case designs in one WebGL 2 viewer. Option E opens first. Use the option links to share a design, or switch among the original layouts to compare them from the same angle.
+
+| Link fragment | Design | What to inspect |
+| --- | --- | --- |
+| #A | Low deck | Header clearance and vent space |
+| #B | Display stack | Pi placement behind the display |
+| #C | Rear access | USB and Ethernet openings |
+| #D-layout | Original clip-on layout | Both original shells and external tray |
+| #D | Detailed clip-on display | Wiring, padded bridges and split DSI guard |
+| #E | Removable Pi and display | USB return, Pi mounts and internal DSI loop |
+
+Drag to rotate, right-drag to pan, and scroll to zoom. With the model focused, use the arrow keys and + or −. Reset restores the current inspection view. These models still need physical fit checks.
+
+See the [CAD overview](models/README.md), [layout comparison](models/layouts/README.md), [D assembly](models/option-d/README.md) and [E assembly](models/option-e/README.md) for offline viewers, dimensions and trial procedures.
+
+## Local preview
+
+From the repository root, run `python -m http.server 8000 --bind 127.0.0.1` and open [localhost](http://127.0.0.1:8000/). The viewer loads each GLB over HTTP when selected.
+
+## Static export
+
+Run `python viewer/export.py ../zx81-site` with a fresh destination. Publish only the exported directory. It includes the viewer, six GLBs and a .nojekyll marker. Regenerate the export after changing a model or the viewer.
+
+The manual [Pages workflow](.github/workflows/pages.yml) publishes the same export from main when GitHub Pages is enabled with GitHub Actions as the source. The current private repository plan does not support Pages.

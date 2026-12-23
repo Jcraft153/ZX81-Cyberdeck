@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" href="data:," />
+  <title>ZX81 Cyberdeck · 3D layout studies</title>
+  <link rel="stylesheet" href="viewer/style.css" />
+  <main>
+    <header>
+      <h1><strong>ZX81</strong> Cyberdeck</h1>
+      <span>Mechanical studies &nbsp; / &nbsp; 3D</span>
+    </header>
+    <nav aria-label="Design options">
+      <a href="#A"><b>A</b> Low deck</a>
+      <a href="#B"><b>B</b> Display stack</a>
+      <a href="#C"><b>C</b> Rear access</a>
+      <a href="#D"><b>D</b> Clip-on display</a>
+      <a href="#E"><b>E</b> Removable Pi</a>
+    </nav>
+    <article>
+      <section>
+        <div id="modes" aria-label="Inspection views" role="group"></div>
+        <div class="stage">
+          <canvas
+            id="model"
+            tabindex="0"
+            aria-label="3D model. Rotate with arrow keys and zoom with plus or minus."
+          ></canvas>
+          <div id="msg" role="status">Loading model…</div>
+          <span id="stamp"></span>
+        </div>
+        <div class="tools">
+          <button id="top">Top</button><button id="rear">Rear</button
+          ><button id="under">Underside</button><button id="home">Reset</button>
+          <label
+            >Zoom <input type="range" min="60" max="360" value="100" id="zoom"
+          /></label>
+        </div>
+        <p class="hint">Drag to rotate · Scroll to zoom · Right-drag to pan</p>
+      </section>
+      <aside>
+        <div id="versions">
+          <a href="#D">Detailed build</a><a href="#D-layout">Original layout</a>
+        </div>
+        <div aria-live="polite">
+          <small id="code"></small>
+          <h2 id="title"></h2>
+          <p id="desc"></p>
+        </div>
+        <div id="specs">
+          <dl>
+            <dt>Screen tilt</dt>
+            <dd id="tilt"></dd>
+            <dt>Overall height</dt>
+            <dd id="height"></dd>
+            <dt>Upper shell</dt>
+            <dd id="lid"></dd>
+            <dt>Lower shell</dt>
+            <dd>Original</dd>
+          </dl>
+          <small>Fit check</small>
+          <p id="issue"></p>
+        </div>
+        <div id="layers"></div>
+        <a id="download" download>Download GLB ↓</a>
+      </aside>
+    </article>
+    <footer>
+      Raspberry Pi 3B &nbsp; / &nbsp; Waveshare 5″ DSI &nbsp; / &nbsp; Arduino
+      Leonardo <span>Concept models · Physical fit unverified</span>
+    </footer>
+  </main>
+  <script src="viewer/viewer.js"></script>
+</html>
