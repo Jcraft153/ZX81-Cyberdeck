@@ -59,6 +59,7 @@ moduleLayers[8] = ["Power", "Power input", "#d04432"];
 moduleLayers[10] = ["Relief", "Foam rest"];
 moduleLayers[11] = ["Insert", "Rear insert"];
 moduleLayers[12] = ["Leonardo", "Leonardo"];
+moduleLayers.push(["Elastic", "Elastic loop", "#ed8537"], ["Feet", "Feet", "#41b7b0"]);
 const rearLayers = [
   ...common,
   ["Insert", "Split insert"],
@@ -195,9 +196,9 @@ outColor=vec4(paint*(.56+.63*l+.23*rim)+vec3(.073*shine+.025*rim),1.);
     return pod
       ? [
           [
-            "Clip-on module",
-            "The Pi rides behind the screen. Disconnect power and USB before lifting the module. The DSI link stays inside.",
-            [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+            "Elastic-mounted Pi and screen",
+            "A 25 mm elastic loop runs through the 4.1° tray and split rear feet. Select Strap and feet to inspect the underside.",
+            [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
             0.88,
             0.52,
           ],
@@ -217,8 +218,8 @@ outColor=vec4(paint*(.56+.63*l+.23*rim)+vec3(.073*shine+.025*rim),1.);
           ],
           [
             "Module removal",
-            "The Pi, display and short ribbon lift together. Power and USB are hidden and keep their fitted positions when shown.",
-            [0, 1, 2, 3, 4, 5, 7, 9, 10, 11, 12],
+            "Unplug USB and power. Free the elastic from both split feet and stretch it clear of the base. The Pi, screen and DSI loop lift together. Elastic is hidden.",
+            [0, 1, 2, 3, 4, 5, 7, 9, 10, 11, 12, 14],
             0.77,
             0.37,
           ],
@@ -229,6 +230,7 @@ outColor=vec4(paint*(.56+.63*l+.23*rim)+vec3(.073*shine+.025*rim),1.);
             -0.32,
             -0.43,
           ],
+          ["Strap and feet", "The split slots catch the band toward the keyboard. Hide the lower shell to inspect the guides. Foot fixings are pending measurement.", [0, 1, 2, 13, 14], 0.35, -1.13],
         ]
       : [
           [
@@ -305,7 +307,7 @@ outColor=vec4(paint*(.56+.63*l+.23*rim)+vec3(.073*shine+.025*rim),1.);
         ? 345
         : 240
       : (rearPorts ? [275, 222, 225, 349, 128, 89, 89]
-        : pod ? [286, 252, 245, 312, 68] : [271, 243, 225, 349, 114])[mode];
+        : pod ? [270, 252, 245, 312, 68, 233] : [271, 243, 225, 349, 114])[mode];
     const w = canvas.width,
       h = canvas.height,
       sz = (2 * Math.min(w, h) * zoom) / span;
@@ -329,8 +331,8 @@ outColor=vec4(paint*(.56+.63*l+.23*rim)+vec3(.073*shine+.025*rim),1.);
       gl.uniform3f(
         u("centre"),
         mode === 4 ? 49 : 83.5,
-        [96, 96, 130, 96, 126][mode],
-        [48, 22, 65, 94, 66][mode],
+        [96, 96, 127, 96, 128, 94][mode],
+        [40, 22, 61, 86, 61, 10][mode],
       );
     else
       gl.uniform3f(
@@ -504,7 +506,7 @@ outColor=vec4(paint*(.56+.63*l+.23*rim)+vec3(.073*shine+.025*rim),1.);
     const url = window.embeddedModel?.url ?? "models/" + paths[key] + ".glb";
     id("download").href = url;
     document.querySelectorAll('a[href^="#"]').forEach((a) => {
-      const target = a.closest("nav") && key === "D-layout" ? "D" : key;
+      const target = key;
       if (a.hash === "#" + target) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
@@ -517,6 +519,7 @@ outColor=vec4(paint*(.56+.63*l+.23*rim)+vec3(.073*shine+.025*rim),1.);
           "Exploded",
           pod ? "DSI loop" : "DSI guard",
         ];
+    if (pod) names.push("Strap and feet");
     if (rearPorts) names.push("Side ports", "Rear insert");
     nav = names.map((name, i) => {
       const b = document.createElement("button");
@@ -574,7 +577,16 @@ const selectModel = gl
     };
 function route() {
   const key = window.embeddedModel?.key ?? location.hash.slice(1);
-  selectModel(Object.hasOwn(paths, key) ? key : "E");
+  const selected = Object.hasOwn(paths, key) ? key : "E";
+  const archived = !!id("archive").querySelector('a[href="#' + selected + '"]');
+  id("archive-toggle").classList.toggle("active", archived);
+  showArchive(archived);
+  selectModel(selected);
 }
+function showArchive(open) {
+  id("archive").hidden = !open;
+  id("archive-toggle").setAttribute("aria-expanded", String(open));
+}
+id("archive-toggle").onclick = () => showArchive(id("archive").hidden);
 window.addEventListener("hashchange", route);
 route();

@@ -97,7 +97,7 @@ small,
 nav {
   margin: 23px 0;
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
 }
 a {
@@ -116,8 +116,36 @@ button,
   padding: 10px 14px;
   border-radius: 5px;
 }
-nav a {
-  gap: 12px;
+#archive-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+}
+#archive-toggle::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  margin: 0 4px 4px 10px;
+}
+#archive-toggle[aria-expanded="true"]::after {
+  transform: rotate(225deg);
+  margin-bottom: -4px;
+}
+#archive-toggle.active {
+  border-color: var(--red);
+}
+#archive:not([hidden]) {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+nav a, #archive-toggle {
+  gap: 6px;
   font-size: 16px;
 }
 b {
@@ -267,7 +295,7 @@ footer {
     grid-template-columns: 1fr;
     gap: 10px;
   }
-  nav a {
+  nav a, #archive-toggle {
     font-size: 14px;
     padding: 10px;
     gap: 6px;
@@ -290,8 +318,9 @@ footer {
   main {
     padding: 16px 0;
   }
+  #archive:not([hidden]) { grid-template-columns: 1fr 1fr; }
   nav {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     margin: 14px 0;
   }
   canvas {

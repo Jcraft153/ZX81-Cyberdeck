@@ -1,4 +1,4 @@
-"""Option E. Clip-on Pi/display module. Tray coordinates in mm before tilt."""
+"""Option E. Elastic-mounted Pi/display module. Tray coordinates in mm before tilt."""
 import json
 import math
 from pathlib import Path
@@ -8,7 +8,9 @@ import cadquery as cq
 import layouts as lay
 import option_d as d
 from build import add, box, cyl, group, tube, along_x
-from option_d import screenpos, screw, lead
+from option_d import screw, lead
+import e_mount as mount
+from e_mount import place as screenpos
 
 OUT = Path(__file__).parent / 'option-e'
 OUT.mkdir(exist_ok=True)
@@ -61,11 +63,14 @@ def housing():
     add(fix,'Panel M2.5 x 30',group(bolts),d.STEEL)
     add(fix,'25 mm hollow spacers',group(spacers),d.BRASS)
     add(fix,'Pi M2.5 x 4',group(inner),d.STEEL)
-    saddle, fix = d.mount_tray(tray,fix,RISE)
+    saddle = []
+    add(saddle,'Vented tray with elastic slots',mount.mounted(tray),'3a444e')
+    rim=box(17,-5,RISE,133,87,.65,4).cut(box(20.6,-2.35,RISE-1,125.8,81.9,3,2.6))
+    add(saddle,'Bezel flange',screenpos(rim),'343e49')
     return saddle, fix, relief
 
 
-def harness():
+def harness(return_x=160):
     power, usb, insert = [], [], []
     add(power,'Micro B plug',screenpos(box(62,68.45,-4.7,11,14,5.3)
                                        .edges('|Y').fillet(1.1)),d.BLACK)
@@ -78,10 +83,8 @@ def harness():
     add(usb,'A plug',screenpos(box(143.9,12.85,-15.95,13,14.7,7)
                                .edges('|X').fillet(1.3)),d.BLACK)
     add(usb,'A boot',screenpos(along_x(156.9,20.2,-12.45,2.52,3)),d.GRAPHITE)
-    a = math.radians(25)
-    y = 87+20.2*math.cos(a)+12.45*math.sin(a)
-    z = 57+20.2*math.sin(a)-12.45*math.cos(a)
-    points = [(141,46.74,7.85),(150,46.74,7.85,8),(150,79,7.85,11),
+    y,z = mount.point(20.2,-12.45)
+    points = [(141,46.74,7.85),(return_x,46.74,7.85,8),(return_x,79,7.85,11),
               (141,110,13,12),(141,195,13,11),(141,195,z,12),
               (182,195,z,12),(182,y,z,10),(159.9,y,z)]
     add(usb,'Detachable USB tether',lead('USB',points,1.35),d.BLUE)
@@ -101,7 +104,7 @@ def harness():
     return power, usb, insert
 
 
-def project():
+def project(return_x=160):
     d.lengths.clear()
     stock = lay.parts()
     base, lid, keys, pi, leo, lcd = stock
@@ -109,8 +112,13 @@ def project():
     parts['Display'],parts['Pi'],parts['DSI'] = module(pi,lcd)
     parts['Saddle'],parts['Fasteners'],parts['Relief'] = housing()
     parts['Mounts'] = [v for v in d.hardware() if not v[0].startswith('Pi ')]
-    parts['Power'],parts['USB'],parts['Insert'] = harness()
+    parts['Power'],parts['USB'],parts['Insert'] = harness(return_x)
     parts['Matrix'] = d.keyboard_flex()
+    parts['Feet'],parts['Elastic'] = [],[]
+    add(parts['Elastic'],'25 mm elastic loop',mount.loop(),'ed8537')
+    for x in (16,151):
+        add(parts['Feet'],f'Front {x}',mount.foot().translate((x,16,0)),'41b7b0')
+        add(parts['Feet'],f'Split rear {x}',mount.rear(True).translate((x,143,0)),'41b7b0')
     return parts
 
 
@@ -118,14 +126,12 @@ if __name__ == '__main__':
     parts = project()
     hits = d.audit(parts,unchanged={'Base','Lid','Keys','Leonardo'})
     assert not hits,hits
-    # Require the external USB run to clear the entire right wing laterally.
-    # A path through the arm can pass an interference test but trap the plug.
     tether = next(s for n,s,c in parts['USB'] if n=='Detachable USB tether')
-    wing = box(149,134,33,26,24,45).val()
-    assert tether.distance(wing)>4
+    assert tether.distance(parts['Elastic'][0][1]) > 4
     if '--check' not in sys.argv:
         lower,upper = sorted(parts['Insert'][0][1].Solids(),key=lambda s:s.Center().z)
         d.write_stls(OUT/'E-mockup.zip',{'insert-top':upper,'insert-bottom':lower,
+                     'front-foot':mount.foot().val(),'rear-split':mount.rear(True).val(),
                      'tray':parts['Saddle'][0][1],'bezel':parts['Saddle'][1][1]})
         lay.OUT = OUT
         lay.write_layout('E-module',parts)
