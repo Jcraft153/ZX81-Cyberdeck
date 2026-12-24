@@ -1,5 +1,7 @@
 # Prototype #10 · removable Option E mounts
 
+[Materials, screw locations and foot trials](../MATERIALS.md)
+
 [Offline comparison](Compare.html) · [Issue #10](https://github.com/Jcraft153/ZX81-Cyberdeck/issues/10)
 
 ## C2 · low-profile elastic loop
