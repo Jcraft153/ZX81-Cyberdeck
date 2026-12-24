@@ -1,5 +1,7 @@
 # ZX81 Cyberdeck · mechanical references
 
+[Shopping list and PCB suppliers](SHOPPING.md)
+
 [Materials, screw locations and foot trials](MATERIALS.md)
 
 [Option D-v2 flush side ports](option-d-v2/README.md) · [Offline viewer](option-d-v2/viewer.zip) · [CAD clearances](option-d-v2/fit.json)

@@ -1,5 +1,7 @@
 # ZX81 materials and fit trials
 
+[Shopping list and PCB suppliers](SHOPPING.md)
+
 [Mounting study #10](https://github.com/Jcraft153/ZX81-Cyberdeck/issues/10) · [Compare the three feet offline](prototype-10/Rear-feet.html) · [C2 assembly](prototype-10/README.md)
 
 **Current preference — C2S split slot.** Keep all three options for a physical comparison. The two front feet, tray, 25 mm band and unmodified ZX81 shells are common to every trial. No filament, screw or adhesive has passed a physical trial yet.
