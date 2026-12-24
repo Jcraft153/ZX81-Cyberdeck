@@ -36,3 +36,19 @@ All four use the stock shell models and the same 133 × 87 mm tray at 25°. The 
 **Earlier recommendation — B.** It leaves the deck and underside clear after removal and avoids adhesives. Try the jaw on a dummy wall first. If the wall bends before the pod resists a corner tap, try C with enough foot clearance. Compare against the existing E saddle with equal dummy loads and the same centre of gravity. Check tip, slip, marks, access to keys and ports, and USB clearance through repeated removal. No physical trial or load rating yet.
 
 Run models/prototype_10.py, models/prototype_10_sheet.py and models/prototype_10_view.py in that order with the repository CAD Python environment to regenerate. The local branch is prototype/10-cover-mounts. No production decision has been made.
+## Optional rear strap guides for C2
+
+[Compare both with C2](Rear-feet.html) · [Detail image](Rear-feet.png)
+
+Keep the plain C2 front feet. Print two identical rear samples of one type in millimetres, with both guides pointing towards the keyboard. The recess tabs locate the feet but do not latch. The tray and both shell halves are unchanged.
+
+| Option | Installation and removal | Files |
+| --- | --- | --- |
+| C2S split slot | With the band slack, tuck each edge under a rounded lip through the 13 mm gap. Reverse to remove. Check that a twist cannot free one edge. | [Foot STL](C2S-rear.stl) · [Assembly STEP](10C2S.step.zip) |
+| C2T closed tunnel | Thread the two feet before sewing the band. Lift both feet out with the module or undo the seam. Permanent attachment would prevent easy removal. | [Foot STL](C2T-rear.stl) · [Assembly STEP](10C2T.step.zip) |
+
+Both guide a 25 × 1.5 mm band through a 26 × 2.05 mm slot. Keep the sewn joint clear of the guides. Nominal desk clearance is 2.3 mm under the band and 0.5 mm under the guide. Print the sample on its side with the slot axis vertical to avoid a long bridge. Check the fit before making a pair.
+
+The lower band clears at 0.1 mm forward displacement and meets the stop by 0.65 mm in CAD. This says nothing about how far the pod can move as the band stretches or the tabs lift. Try C2S first with a dummy load. Compare pod travel and foot movement against C2 under the same gentle forward push. Check the lips, foot retention and desk clearance under load. Both variants are optional.
+
+Regenerate with models/prototype_10_feet.py, models/prototype_10_feet_sheet.py and models/prototype_10_view.py --feet in the CAD environment.

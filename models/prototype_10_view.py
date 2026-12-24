@@ -1,5 +1,5 @@
 """Build the offline #10 comparison from the existing layout viewer."""
-import json,base64
+import json,base64,sys
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 out=root/'models/prototype-10'
@@ -10,6 +10,12 @@ options=[
 ['Magnetic feet',25,104.4,'Bond four steel discs inside the lid once. Four magnets pull through the plastic onto thin grip pads. Tilt up one edge to release. The outside stays bare.','Open the shell for installation. Test shear and pull through the 2 mm skin plus film and adhesive. Check the keyboard tails.']]
 options.append(['Elastic loop',4.1,89.6,'Thread 25 mm elastic through the two slots in the tray bottom, then sew the ends together. Stretch the loop over the case from the rear to fit or remove it.','The band covers the left jack at Y 110 and part of the TV opening. The feet leave 3.5 mm under the band. Check stretch, marks and USB clearance under load.'])
 keys=['A','B','C','D','C2']
+feet='--feet' in sys.argv
+if feet:
+    keys=['C2','C2S','C2T']
+    options=[options[-1],
+        ['Split slot',4.1,89.6,'Pinch the slack elastic and tuck its edges under the two rounded lips on each rear foot. To release, lift the base and work the edges out through the centre gap.','Try this first with the sewn loop. Check whether a sideways twist can peel the band out or lift a foot from its shallow pocket.'],
+        ['Closed tunnel',4.1,89.6,'Feed the elastic through both rear feet before sewing the loop. The front wall catches the band if it moves toward the keyboard.','The feet stay threaded onto the pod. To lift it off, release both rear feet from the case or open the seam. Check foot retention first.']]
 html=(root/'index.html').read_text(encoding='utf8')
 css=(root/'viewer/style.css').read_text()
 html=html.replace('<link rel="stylesheet" href="viewer/style.css" />','''<style>'''+css+'''
@@ -54,9 +60,19 @@ window.addEventListener("keydown",e=>{
 });
 show(new URLSearchParams(location.search).get("variant")||"C2");
 '''
+if feet:
+    html=html.replace('repeat(5,1fr)','repeat(3,1fr)').replace('Option E mounts','Optional rear feet').replace('Option E mounts','C2 rear feet')
+    js=js.replace('["A","B","C","D","C2"]',json.dumps(keys)).replace('dir+5)%5','dir+3)%3').replace('||"C2"','||"C2S"')
+    js=js.replace('index === 4 ? ["Fitted","Band path","Tray slots","Exploded"]','true ? ["Underside","Band path","Rear foot","Fitted"]')
+    js=js.replace('index === 4 ? ["Saddle"]','true ? ["Feet"]').replace('mode === 3 ? lift[m.group] || 0 : 0','0')
+    js=js.replace('if (index===4 && mode===2) {pan=[0,0]; camera(1.04,-0.51,1.32);} else if (keepCamera) draw();','if (keepCamera) draw();')
+    js=js.replace('camera(0.91, 0.32);','camera(...[[0.35,-1.12,1],[0.6,-0.8,1],[1.24,-0.48,1],[0.91,0.32,1]][mode]);').replace('preset(i, layout)','preset(i, false)')
+    js=js.replace('mode === 3 ? 88 : mode === 1 ? 26','mode === 2 ? -2 : mode === 3 ? 38 : mode === 1 ? 18').replace('83.5,\n        87.5,','mode===2 ? 151 : 83.5,\n        mode===2 ? 125 : 87.5,')
+    js=js.replace('? 292','? 240').replace(': 240',': mode===2 ? 57 : 240')
+    js=js.replace('Orange · retention   /   Teal · contact','Orange · elastic   /   Teal · feet')
 models={k:'data:model/gltf-binary;base64,'+base64.b64encode((out/f'10{k}.glb').read_bytes()).decode() for k in keys}
 html=html[:html.index('<script src=')]+'''<div id="bar"><button aria-label="Previous" onclick="cycle(-1)">←</button><span id="choice"></span><button aria-label="Next" onclick="cycle(1)">→</button></div>
 <script>const models='''+json.dumps(models)+';\n'+js+'</script></html>'
-(out/'Compare.html').write_text(html,encoding='utf8')
+(out/('Rear-feet.html' if feet else 'Compare.html')).write_text(html,encoding='utf8')
 
 
