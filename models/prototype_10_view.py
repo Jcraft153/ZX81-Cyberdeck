@@ -24,7 +24,7 @@ nav{grid-template-columns:repeat(5,1fr)}body{padding-bottom:78px}
 #bar button{border-radius:50%;color:white;background:#344353;width:36px;padding:6px}
 @media(max-width:700px){nav{grid-template-columns:repeat(2,1fr)}}
 </style>''')
-html=html[:html.index('      <a href="#A"')]+''.join(f'<a href="#{k}"><b>{k}</b> {o[0]}</a>' for k,o in zip(keys,options))+html[html.index('</nav>'):]
+html=html[:html.index('      <a href="#E"')]+''.join(f'<a href="#{k}"><b>{k}</b> {o[0]}</a>' for k,o in zip(keys,options))+html[html.index('</nav>'):]
 html=html.replace('Mechanical studies &nbsp; / &nbsp; 3D','Prototype #10 · Option E mounts').replace('3D layout studies','Mount studies #10').replace('Rotate with arrow keys','Drag to rotate').replace('Right-drag to pan','Right-drag to pan · Unplug power and USB before release')
 js=(root/'viewer/viewer.js').read_text(encoding='utf8')
 js='const data='+json.dumps(options)+';\n'+js[js.index('const paths'):]
