@@ -97,7 +97,7 @@ small,
 nav {
   margin: 23px 0;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 5px;
 }
 a {
@@ -257,6 +257,11 @@ footer {
   flex-wrap: wrap;
   gap: 8px;
 }
+@media (max-width: 1160px) {
+  nav {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
 @media (max-width: 960px) {
   article {
     grid-template-columns: 1fr;
@@ -288,9 +293,6 @@ footer {
   nav {
     grid-template-columns: 1fr 1fr;
     margin: 14px 0;
-  }
-  nav a:last-child {
-    grid-column: span 2;
   }
   canvas {
     height: 41vh;

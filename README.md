@@ -11,7 +11,7 @@ Compare the case designs in one WebGL 2 viewer. Option E opens first. D-v2 requi
 | [C](https://jcraft153.github.io/ZX81-Cyberdeck/#C) | Rear access | USB and Ethernet openings |
 | [D-layout](https://jcraft153.github.io/ZX81-Cyberdeck/#D-layout) | Original clip-on layout | Both original shells and external tray |
 | [D](https://jcraft153.github.io/ZX81-Cyberdeck/#D) | Detailed clip-on display | Wiring, padded bridges and split DSI guard |
-| [D-v2](models/option-d-v2/README.md) | Flush side ports | Two USB-A ports and Ethernet on the side, HDMI and power beside the DSI guard |
+| [D-v2](https://jcraft153.github.io/ZX81-Cyberdeck/#D-v2) | [Flush side ports](models/option-d-v2/README.md) | Two USB-A ports and Ethernet on the side, HDMI and power beside the DSI guard |
 | [E](https://jcraft153.github.io/ZX81-Cyberdeck/#E) | Removable Pi and display | USB return, Pi mounts and internal DSI loop |
 
 Drag to rotate, right-drag to pan, and scroll to zoom. With the model focused, use the arrow keys and + or −. Reset restores the current inspection view. These models still need physical fit checks.

@@ -6,7 +6,7 @@ In this [issue #9](https://github.com/Jcraft153/ZX81-Cyberdeck/issues/9) revisio
 
 ![D-v2 assembly, left side and short internal wiring](assembly.png)
 
-Extract the viewer ZIP and open **ZX81-D-v2.html**. In the repository viewer choose **D → D-v2 · Side ports** or use the `#D-v2` fragment. Select **Side ports** to inspect the three enlarged holes. In **Wiring**, toggle the lid and the amber DSI ribbon to see the carrier and HDMI adapter. **Rear insert** shows the connector faces in section. **DSI guard** removes one cover.
+Extract the viewer ZIP and open **ZX81-D-v2.html**. In the repository viewer choose [D-v2 · Side ports](https://jcraft153.github.io/ZX81-Cyberdeck/#D-v2) or use the `#D-v2` fragment. Select **Side ports** to inspect the three enlarged holes. In **Wiring**, toggle the lid and the amber DSI ribbon to see the carrier and HDMI adapter. **Rear insert** shows the connector faces in section. **DSI guard** removes one cover.
 
 ## Side openings
 

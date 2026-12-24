@@ -495,7 +495,7 @@ outColor=vec4(paint*(.56+.63*l+.23*rim)+vec3(.073*shine+.025*rim),1.);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     msg.textContent = "Loading model…";
     id("specs").hidden = !layout;
-    id("versions").hidden = index !== 3;
+    id("versions").hidden = key !== "D" && key !== "D-layout";
     id("code").textContent =
       "Option " + (rearPorts ? key : key[0]) + (layout ? " / Layout" : " / Assembly");
     id("stamp").textContent = layout
@@ -504,7 +504,7 @@ outColor=vec4(paint*(.56+.63*l+.23*rim)+vec3(.073*shine+.025*rim),1.);
     const url = window.embeddedModel?.url ?? "models/" + paths[key] + ".glb";
     id("download").href = url;
     document.querySelectorAll('a[href^="#"]').forEach((a) => {
-      const target = a.closest("nav") ? key[0] : key;
+      const target = a.closest("nav") && key === "D-layout" ? "D" : key;
       if (a.hash === "#" + target) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     });
