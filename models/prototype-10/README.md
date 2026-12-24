@@ -1,0 +1,20 @@
+# Prototype #10 · removable Option E mounts
+
+[Offline comparison](Compare.html) · [Issue #10](https://github.com/Jcraft153/ZX81-Cyberdeck/issues/10)
+
+Open Compare.html in a WebGL 2 browser. Use ← / → or the tabs to change mounts at the same angle. Append ?variant=D to open the magnetic study. On cover hides the pod. Mount only hides the ZX81 as well. Exploded separates the common pod for inspection. The wedges would travel with the pod in use. Orange shows retention hardware and teal marks the contact pieces.
+
+![Mount details with the wedges hidden for A and D](Mounts.png)
+
+All four use the stock shell models and the same 133 × 87 mm tray at 25°. The Pi rides behind the screen. This simplified envelope omits wiring, fasteners and the detailed bezel. Disconnect power and USB before releasing any mount.
+
+| STEP assembly | How it holds | What stays behind | Main uncertainty |
+| --- | --- | --- | --- |
+| [A](10A.step.zip) | Four pairs of reclosable adhesive strips | Four 16 × 14 mm patches | Residue and peeling load on the cover |
+| [B](10B.step.zip) | A hand screw presses padded jaws against the upper side walls | Nothing | Local flex above the TV opening and 195 mm overall width |
+| [C](10C.step.zip) | A cam buckle tensions a belt through the wedges and under the case | Nothing | The 6 mm belt at Y 116–122 has little room to wander and sits 2 mm below the base |
+| [D](10D.step.zip) | Four 14 mm magnets pull against 16 mm steel discs | Discs bonded inside the cover | Opening the case, available pull through the plastic and resistance to sliding |
+
+**First trial — B.** It leaves the deck and underside clear after removal and avoids adhesives. Try the jaw on a dummy wall first. If the wall bends before the pod resists a corner tap, try C with enough foot clearance. Compare against the existing E saddle with equal dummy loads and the same centre of gravity. Check tip, slip, marks, access to keys and ports, and USB clearance through repeated removal. No physical trial or load rating yet.
+
+Run models/prototype_10.py, models/prototype_10_sheet.py and models/prototype_10_view.py in that order with the repository CAD Python environment to regenerate. The local branch is prototype/10-cover-mounts. No production decision has been made.
