@@ -18,7 +18,7 @@ Extract the viewer and open **ZX81-E.html**. Select **06 Strap and feet** for th
 
 ![Rear of the module with 3.5 mm AV, HDMI and power from left to right](rear-ports.png)
 
-Select **Rear** in Assembly to look straight into the sockets. The tray has a 23 × 13 mm rounded HDMI opening and a 14 mm round opening for the 3.5 mm AV jack. The sockets sit 13.3 and 12.3 mm inside the outer wall respectively. CAD checks both straight plug bodies together with power connected, using a 20 × 10 mm HDMI body and a 12 mm diameter AV barrel over 40 mm. Check the actual mouldings and strain reliefs before printing, especially for right-angle plugs.
+Select **Rear** in Assembly to look straight into the sockets. One 59 × 16 mm opening with 4 mm corner radii spans power, HDMI and 3.5 mm AV. The HDMI and AV sockets sit 13.3 and 12.3 mm inside the outer wall respectively. CAD checks both straight plug bodies together with power connected, using a 20 × 10 mm HDMI body and a 12 mm diameter AV barrel over 40 mm. Check the actual mouldings and strain reliefs before printing, especially for right-angle plugs.
 
 ## Compare the two prototypes
 

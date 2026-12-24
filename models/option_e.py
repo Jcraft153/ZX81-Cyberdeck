@@ -58,10 +58,8 @@ def plug_gauges():
 
 def housing():
     tray = box(17,-5,-26,133,87,26+RISE,4).cut(box(19,-3,-24,129,83,40,2))
-    # Rear ports are recessed, so admit the plug overmoulds too.
-    tray = tray.cut(box(HDMI_X-11.5,78,HDMI_Z-6.5,23,6,13).edges('|Y').fillet(1.5))
-    tray = tray.cut(av_barrel(7))
-    tray = tray.cut(box(59,78,-8,17,6,12).edges('|Y').fillet(1.5))
+    # One continuous rear opening for power, HDMI and AV plug bodies.
+    tray = tray.cut(box(59,78,-11,59,6,16).edges('|Y').fillet(4))
     tray = tray.cut(box(146,10,-18,6,57,20).edges('|X').fillet(1.5))
     tray = tray.cut(group([box(x,y,-27,3.2,16,5,1.5)
                             for x in range(70,130,7) for y in (13,47)]))
