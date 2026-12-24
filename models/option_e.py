@@ -39,9 +39,28 @@ def module(pi, lcd):
     return on_tray(screen), on_tray(board), on_tray(flex)
 
 
+# Socket centres in tray coordinates, including the inverted Pi placement.
+HDMI_X, HDMI_Z = 56.9 + 32, RISE - 13 - 4.85
+AV_X, AV_Z = 56.9 + 53.5, RISE - 13 - 4.6
+
+
+def av_barrel(radius):
+    return cq.Workplane('XZ', origin=(AV_X, 109.7, AV_Z)).circle(radius).extrude(40)
+
+
+def plug_gauges():
+    # Straight plug bodies from the socket faces through the rear wall.
+    gauges = []
+    add(gauges, 'HDMI 20 x 10', screenpos(box(HDMI_X-10,68.7,HDMI_Z-5,20,40,10)), d.BLACK)
+    add(gauges, 'AV diameter 12', screenpos(av_barrel(6)), d.BLACK)
+    return gauges
+
+
 def housing():
     tray = box(17,-5,-26,133,87,26+RISE,4).cut(box(19,-3,-24,129,83,40,2))
-    # Power at the rear, USB and network access through the right wall.
+    # Rear ports are recessed, so admit the plug overmoulds too.
+    tray = tray.cut(box(HDMI_X-11.5,78,HDMI_Z-6.5,23,6,13).edges('|Y').fillet(1.5))
+    tray = tray.cut(av_barrel(7))
     tray = tray.cut(box(59,78,-8,17,6,12).edges('|Y').fillet(1.5))
     tray = tray.cut(box(146,10,-18,6,57,20).edges('|X').fillet(1.5))
     tray = tray.cut(group([box(x,y,-27,3.2,16,5,1.5)
@@ -124,7 +143,7 @@ def project(return_x=160):
 
 if __name__ == '__main__':
     parts = project()
-    hits = d.audit(parts,unchanged={'Base','Lid','Keys','Leonardo'})
+    hits = d.audit(dict(parts, Gauges=plug_gauges()),unchanged={'Base','Lid','Keys','Leonardo'})
     assert not hits,hits
     tether = next(s for n,s,c in parts['USB'] if n=='Detachable USB tether')
     assert tether.distance(parts['Elastic'][0][1]) > 4

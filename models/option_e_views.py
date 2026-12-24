@@ -47,6 +47,9 @@ def preview():
     text(875,1135,'04    Internal DSI return',27,True)
     pen.line((42,1195,1558,1195),fill='#a0b0b4',width=2)
     text(43,1210,'43.95 mm between socket faces. A 50 mm ribbon leaves 6.05 mm for both insertions and slack. Verify on paper first.',22)
+    render.P = OUT
+    rear = render.view('E-module',[0,1,.071],2200,680,framing=([83.5,170,65],156))
+    rear.resize((1100,340),Image.Resampling.LANCZOS).save(OUT/'rear-ports.png')
     page.save(OUT/'assembly.png')
 
 

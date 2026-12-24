@@ -104,7 +104,7 @@ if(pod){
 const settings=pod?[
  ['Elastic-mounted Pi and screen','A 25 mm elastic loop runs through the 4.1° tray and split rear feet. Select Strap and feet to inspect the underside.',[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],.88,.52],
  ['USB return','The blue cable runs from the Leonardo through the rear insert to the right-hand Pi port. The Pi is hidden.',[0,5,6,9,11,12],0,1.4],
- ['Behind the display','The Pi uses the four inner bosses. Toggle the tray to inspect the USB and power openings.',[3,4,5,7,8,10],-.3,-1],
+ ['Behind the display','The Pi uses the four inner bosses. Enable the tray and select Rear to inspect HDMI, 3.5 mm AV and power access.',[3,4,5,7,8,10],-.3,-1],
  ['Module removal','Unplug USB and power. Free the elastic from both split feet and stretch it clear of the base. The Pi, screen and DSI loop lift together. Elastic is hidden.',[0,1,2,3,4,5,7,9,10,11,12,14],.77,.37],
  ['Internal return','One smooth return joins the sockets. The 50 mm flex must accommodate both insertions, stiffeners and bend limits.',[3,4,7,10],-.32,-.43],
  ['Strap and feet','The split slots catch the band toward the keyboard. Hide the lower shell to inspect the guides. Foot fixings are pending measurement.',[0,1,2,13,14],.35,-1.13]
@@ -149,7 +149,7 @@ nav.forEach((b,i)=>b.onclick=()=>preset(i))
 switches.forEach(s=>s.onchange=draw)
 id('top').onclick=()=>{pan=[0,0];camera(0,Math.PI/2)}
 id('under').onclick=()=>{pan=[0,0];camera(0,-Math.PI/2)}
-id('rear').onclick=()=>{pan=[0,0];camera(Math.PI,.17)}
+id('rear').onclick=()=>{pan=[0,0];camera(Math.PI,pod ? Math.atan(.071) : .17)}
 id('home').onclick=()=>preset(mode)
 function camera(a,e,z=1){az=a;el=Math.max(-1.5708,Math.min(1.5708,e));zoom=Math.max(.6,Math.min(3.6,z));id('zoom').value=zoom*100;draw()}
 id('zoom').oninput=e=>camera(az,el,e.target.value/100)

@@ -211,7 +211,7 @@ outColor=vec4(paint*(.56+.63*l+.23*rim)+vec3(.073*shine+.025*rim),1.);
           ],
           [
             "Behind the display",
-            "The Pi uses the four inner bosses. Toggle the tray to inspect the USB and power openings.",
+            "The Pi uses the four inner bosses. Enable the tray and select Rear to inspect HDMI, 3.5 mm AV and power access.",
             [3, 4, 5, 7, 8, 10],
             -0.3,
             -1,
@@ -422,7 +422,7 @@ outColor=vec4(paint*(.56+.63*l+.23*rim)+vec3(.073*shine+.025*rim),1.);
   };
   id("rear").onclick = () => {
     pan = [0, 0];
-    camera(Math.PI, 0.17);
+    camera(Math.PI, pod ? Math.atan(0.071) : 0.17);
   };
   id("home").onclick = () => preset(mode);
   function camera(a, e, z = 1) {

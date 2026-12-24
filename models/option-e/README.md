@@ -14,6 +14,12 @@ The 5 mm feet leave 2.3 mm under the band and just 0.5 mm under the guides befor
 
 Extract the viewer and open **ZX81-E.html**. Select **06 Strap and feet** for the underside, **05 DSI loop** for the return, **03 Screen tray** for the Pi mounting pattern and **04 Exploded** for removal. The exploded view shows separation after unplugging. It does not simulate cable motion.
 
+## Rear ports
+
+![Rear of the module with 3.5 mm AV, HDMI and power from left to right](rear-ports.png)
+
+Select **Rear** in Assembly to look straight into the sockets. The tray has a 23 × 13 mm rounded HDMI opening and a 14 mm round opening for the 3.5 mm AV jack. The sockets sit 13.3 and 12.3 mm inside the outer wall respectively. CAD checks both straight plug bodies together with power connected, using a 20 × 10 mm HDMI body and a 12 mm diameter AV barrel over 40 mm. Check the actual mouldings and strain reliefs before printing, especially for right-angle plugs.
+
 ## Compare the two prototypes
 
 | Check | [D · guarded rear loop](../option-d/README.md) | E · removable module |
